@@ -209,7 +209,7 @@
                 </div>
                 <div>
                     <div class="brand-title">DIÁRIO NATURAL</div>
-                    <div class="brand-subtitle">Powered by Nutri Coach Gemini IA</div>
+                    <div class="brand-subtitle">Treino e dieta salvos neste aparelho</div>
                 </div>
             </div>
             <div class="header-actions">
@@ -273,7 +273,7 @@
         <div id="authView">
             <div class="card-box">
                 <div class="question-title">Acesse sua Conta</div>
-                <div class="question-sub">Guarde seu histórico de cargas, dieta e medidas com segurança.</div>
+                <div class="question-sub">Seu histórico de cargas, dieta e medidas fica salvo <b>neste aparelho</b> (sem conta na nuvem por enquanto).</div>
                 
                 <input type="email" id="authEmail" class="input-field" placeholder="Seu e-mail" oninput="checkIfEmailExists(this.value)">
                 
@@ -283,9 +283,8 @@
                     <input type="text" id="authName" class="input-field" placeholder="Seu Nome Completo">
                 </div>
 
-                <input type="password" id="authPass" class="input-field" placeholder="Sua senha">
                 
-                <button class="btn-primary" onclick="handleAuth()">ENTRAR / CADASTRAR</button>
+                <button class="btn-primary" onclick="handleAuth()">ENTRAR / CRIAR PERFIL</button>
                 <button class="btn-primary btn-secondary" onclick="guestLogin()">CONTINUAR COMO CONVIDADO</button>
             </div>
         </div>
@@ -459,7 +458,7 @@
         <!-- ABA 2: NUTRI COACH -->
         <div id="nutriView" style="display: none;">
             <div class="nutri-header-card">
-                <div class="nutri-title">✨ Nutri Coach (Gemini IA)</div>
+                <div class="nutri-title">✨ Nutri Coach</div>
                 <div class="question-sub" style="margin-bottom:12px; color:#e2e8f0;">Plano nutricional completo. Use a câmera para fotografar seu prato ou escanear um produto!</div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
@@ -476,6 +475,10 @@
                         <input type="number" id="n_height" class="input-field" placeholder="Alt (cm)">
                         <input type="number" id="n_age" class="input-field" placeholder="Idade">
                     </div>
+                    <select id="n_sex" class="swap-select" style="margin-bottom:10px;">
+                        <option value="masculino">♂️ Sexo: Masculino</option>
+                        <option value="feminino">♀️ Sexo: Feminino</option>
+                    </select>
                     <select id="n_goal" class="swap-select" style="margin-bottom:10px;">
                         <option value="ganho">💪 Objetivo: Ganhar Massa (Superávit)</option>
                         <option value="perda">🔥 Objetivo: Perder Gordura (Déficit)</option>
@@ -511,9 +514,9 @@
             </div>
 
             <div class="chat-box">
-                <div class="question-title" style="font-size:0.95rem; margin-bottom:10px;">💬 Conversar com o Nutri Coach (Gemini)</div>
+                <div class="question-title" style="font-size:0.95rem; margin-bottom:10px;">💬 Conversar com o Nutri Coach</div>
                 <div id="chatMessages" class="chat-messages">
-                    <div class="msg-bubble msg-ia">Olá! Sou o <b>Nutri Coach</b>. Tire foto do seu prato ou escaneie um produto para eu analisar os macros! Você também pode pedir substituições aqui no chat.</div>
+                    <div class="msg-bubble msg-ia">Olá! Sou o <b>Nutri Coach</b>. Posso trocar itens do cardápio (ex.: “substituir ovo”) e tirar dúvidas do plano. Foto do prato e código de barras usam IA quando ela estiver configurada.</div>
                 </div>
                 <div class="chat-input-wrapper">
                     <input type="text" id="chatInput" class="chat-input" placeholder="Ex: Substituir ovo por frango..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
@@ -963,6 +966,9 @@
             cruc_inv: { name: "Crucifixo Inverso / Face Pull", group: "Costas", options: ["Crucifixo Inverso / Face Pull"], tutorial: "<b>Postura:</b> Foco nos deltoides posteriores sem usar o trapézio." },
             rosca_mart: { name: "Rosca Martelo na Polia", group: "Braços", options: ["Rosca Martelo na Polia"], tutorial: "<b>Postura:</b> Pegada neutra, excelente para braquial." },
             tri_franc: { name: "Tríceps Francês na Polia", group: "Braços", options: ["Tríceps Francês na Polia"], tutorial: "<b>Postura:</b> Cotovelos apontados para o teto." },
+            abducao_m: { name: "Abdução de Quadril na Máquina", group: "Pernas", options: ["Abdução de Quadril na Máquina", "Coice na Polia"], tutorial: "<b>Postura:</b> Tronco firme, abra as pernas controlando sem balançar." },
+            elev_pelvica: { name: "Elevação Pélvica na Máquina", group: "Pernas", options: ["Elevação Pélvica na Máquina", "Ponte de Glúteo"], tutorial: "<b>Postura:</b> Queixo recolhido, contraia o glúteo no topo por 1 segundo." },
+            remada_apoiada: { name: "Remada Baixa com Apoio no Peito", group: "Costas", options: ["Remada Baixa com Apoio no Peito", "Remada Articulada"], tutorial: "<b>Postura:</b> Peito apoiado, sem carga na lombar; puxe os cotovelos para trás." },
             ab_infra: { name: "Elevação de Pernas (Infra)", group: "Core", options: ["Elevação de Pernas (Infra)"], tutorial: "<b>Postura:</b> Eleve as pernas e empurre o quadril para cima no topo." }
         };
 
@@ -1159,26 +1165,46 @@
         }
 
         function triggerFoodCamera() { document.getElementById('foodCameraInput').click(); }
-        function handleFoodPhoto(input) {
-            if (input.files && input.files[0]) {
-                document.getElementById('photoResKcal').innerText = "480";
-                document.getElementById('photoResProt').innerText = "38g";
-                document.getElementById('photoResCarb').innerText = "42g";
-                document.getElementById('photoResDescription').innerText = "📸 Prato fotografado e analisado pela IA: Frango grelhado com batata doce e salada de folhas. Excelente proporção de macros para recuperação muscular!";
-                document.getElementById('photoResultModal').style.display = 'flex';
+        async function analyzeFoodImage(input, kind) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const desc = document.getElementById('photoResDescription');
+            document.getElementById('photoResKcal').innerText = "…";
+            document.getElementById('photoResProt').innerText = "…";
+            document.getElementById('photoResCarb').innerText = "…";
+            desc.innerText = "Analisando a imagem…";
+            document.getElementById('photoResultModal').style.display = 'flex';
+            try {
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+                const resp = await fetch('/api/nutri', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: kind, image: dataUrl })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || !data.ok) throw new Error(data.error || 'ia_indisponivel');
+                document.getElementById('photoResKcal').innerText = data.kcal;
+                document.getElementById('photoResProt').innerText = data.prot + 'g';
+                document.getElementById('photoResCarb').innerText = data.carb + 'g';
+                desc.innerText = (kind === 'barcode' ? '📷 ' : '📸 ') + data.description + ' (estimativa da IA)';
+            } catch (e) {
+                document.getElementById('photoResKcal').innerText = "—";
+                document.getElementById('photoResProt').innerText = "—";
+                document.getElementById('photoResCarb').innerText = "—";
+                desc.innerText = "A IA de análise ainda não está configurada neste app, então não vou inventar os macros. Assim que a chave for ativada, a foto passa a ser analisada de verdade.";
             }
+            input.value = '';
         }
 
+        function handleFoodPhoto(input) { analyzeFoodImage(input, 'photo'); }
+
         function triggerBarcodeScanner() { document.getElementById('barcodeInput').click(); }
-        function handleBarcodeScan(input) {
-            if (input.files && input.files[0]) {
-                document.getElementById('photoResKcal').innerText = "130";
-                document.getElementById('photoResProt').innerText = "24g";
-                document.getElementById('photoResCarb').innerText = "3g";
-                document.getElementById('photoResDescription').innerText = "📷 Código de barras escaneado: Whey Protein / Suplemento Proteico (Porção 30g). Alto valor biológico e baixo carboidrato.";
-                document.getElementById('photoResultModal').style.display = 'flex';
-            }
-        }
+        function handleBarcodeScan(input) { analyzeFoodImage(input, 'barcode'); }
 
         function closePhotoResultModal() {
             document.getElementById('photoResultModal').style.display = 'none';
@@ -1360,8 +1386,24 @@
                 generatedWorkouts["Sexta - Legs"] = [createExObj("agach_hack", numSets, repsRange), createExObj("cad_ext", numSets, repsRange), createExObj("stiff_smith", numSets, repsRange), createExObj("cad_flexora", numSets, repsRange), createExObj("pant_pe", numSets, repsRange), createExObj("ab_infra", numSets, repsRange)];
             }
 
+            applyLimitationAdaptation();
+            localStorage.setItem(`user_limit_${currentUser.email}`, userAnswers.limit || 'nenhuma');
             localStorage.setItem(`workout_${currentUser.email}`, JSON.stringify(generatedWorkouts));
             showMainApp();
+        }
+
+        function applyLimitationAdaptation() {
+            const subs = {
+                joelho_lombar: { agach_hack: 'cad_ext', leg_press: 'abducao_m', stiff_smith: 'elev_pelvica', remada_c: 'remada_apoiada' },
+                ombro: { desenv_m: 'crossover', elev_lat: 'cruc_inv', sup_inc_m: 'crossover', tri_franc: 'tri_corda' }
+            }[userAnswers.limit];
+            if (!subs) return;
+            Object.keys(generatedWorkouts).forEach(dayKey => {
+                const seen = new Set();
+                generatedWorkouts[dayKey] = generatedWorkouts[dayKey]
+                    .map(ex => subs[ex.id] ? createExObj(subs[ex.id], ex.sets, ex.reps) : ex)
+                    .filter(ex => { if (seen.has(ex.id)) return false; seen.add(ex.id); return true; });
+            });
         }
 
         function createExObj(key, sets, reps) {
@@ -1801,15 +1843,20 @@
 
         function openGroceryModal() {
             const container = document.getElementById('groceryListContainer');
+            const diet = JSON.parse(localStorage.getItem(`diet_${currentUser.email}`) || 'null');
+            const prot = diet && diet.prot ? diet.prot : 160;
+            const frangoKg = Math.max(1, Math.round(prot * 0.018 * 10) / 10);
+            const carneKg = Math.max(0.5, Math.round(prot * 0.011 * 10) / 10);
+            const arrozKg = Math.max(1, Math.round((diet && diet.carb ? diet.carb : 300) * 0.012 * 10) / 10);
             container.innerHTML = `
-                <div class="grocery-cat-title">🥩 Proteínas</div>
-                <div class="grocery-item-row"><input type="checkbox"> Peito de Frango (3.0 kg)</div>
-                <div class="grocery-item-row"><input type="checkbox"> Patinho Moído (2.0 kg)</div>
+                <div class="grocery-cat-title">🥩 Proteínas (meta ${prot}g/dia)</div>
+                <div class="grocery-item-row"><input type="checkbox"> Peito de Frango (${frangoKg.toFixed(1).replace('.', ',')} kg)</div>
+                <div class="grocery-item-row"><input type="checkbox"> Patinho Moído (${carneKg.toFixed(1).replace('.', ',')} kg)</div>
                 <div class="grocery-cat-title">🥚 Laticínios & Derivados</div>
                 <div class="grocery-item-row"><input type="checkbox"> Queijo Minas Light / Requeijão</div>
                 <div class="grocery-item-row"><input type="checkbox"> Whey Protein</div>
                 <div class="grocery-cat-title">🌾 Carboidratos & Frutas</div>
-                <div class="grocery-item-row"><input type="checkbox"> Arroz, Aveia & Batata Doce (4 kg)</div>
+                <div class="grocery-item-row"><input type="checkbox"> Arroz, Aveia & Batata Doce (${arrozKg.toFixed(1).replace('.', ',')} kg)</div>
                 <div class="grocery-item-row"><input type="checkbox"> Bananas & Pães Integrais</div>
             `;
             document.getElementById('groceryModal').style.display = 'flex';
@@ -1823,12 +1870,13 @@
             const goal = document.getElementById('n_goal').value;
             if (!w || !h || !a) return alert("Preencha Peso, Altura e Idade.");
 
-            let tbm = (10 * w) + (6.25 * h) - (5 * a) + 5;
+            const sex = document.getElementById('n_sex').value;
+            let tbm = (10 * w) + (6.25 * h) - (5 * a) + (sex === 'feminino' ? -161 : 5);
             let kcal = tbm * 1.45 + (goal === 'ganho' ? 400 : (goal === 'perda' ? -400 : 0));
             let prot = Math.round(w * 2.2);
             let carb = Math.round(goal === 'perda' ? w * 2.5 : w * 4.2);
 
-            const dietSummary = { kcal: Math.round(kcal), prot, carb, water: ((w * 38) / 1000).toFixed(1) };
+            const dietSummary = { kcal: Math.round(kcal), prot, carb, water: ((w * 38) / 1000).toFixed(1), sex, weight: w };
             weeklyDietData = generateFullWeeklyMenu(false);
             localStorage.setItem(`diet_${currentUser.email}`, JSON.stringify(dietSummary));
             localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
@@ -1932,32 +1980,42 @@
             const input = document.getElementById('chatInput');
             const text = input.value.trim();
             if (!text) return;
-
             const chatMsgs = document.getElementById('chatMessages');
-            chatMsgs.innerHTML += `<div class="msg-bubble msg-user">${text}</div>`;
+            const userBubble = document.createElement('div');
+            userBubble.className = 'msg-bubble msg-user';
+            userBubble.innerText = text;
+            chatMsgs.appendChild(userBubble);
             input.value = '';
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
-            setTimeout(() => {
-                let replyText = "✅ Entendido! Analisei sua solicitação nutricional.";
-                const lowerText = text.toLowerCase();
-
-                if (lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como')) {
-                    if (lowerText.includes('ovo')) {
-                        weeklyDietData = generateFullWeeklyMenu(true);
-                        localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
-                        renderWeeklyMenu();
-                        replyText = "🔄 Prontinho! Atualizei todo o seu cardápio semanal removendo os ovos e substituindo por frango desfiado/proteínas equivalentes nas refeições matinais.";
-                    } else {
-                        replyText = "🔄 Ajustei as opções do cardápio semanal conforme sua preferência de substituição!";
-                    }
-                } else if (lowerText.includes('caloria') || lowerText.includes('dieta') || lowerText.includes('macros')) {
-                    replyText = "📊 Seu plano atual está otimizado para o seu objetivo. Mantenha o foco na ingestão diária de água e proteínas!";
+            const lowerText = text.toLowerCase();
+            let replyText = null;
+            if ((lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como')) && lowerText.includes('ovo')) {
+                weeklyDietData = generateFullWeeklyMenu(true);
+                localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
+                renderWeeklyMenu();
+                replyText = "🔄 Prontinho! Atualizei todo o seu cardápio semanal removendo os ovos e substituindo por frango desfiado/proteínas equivalentes nas refeições matinais.";
+            }
+            if (!replyText) {
+                try {
+                    const diet = JSON.parse(localStorage.getItem(`diet_${currentUser.email}`) || 'null');
+                    const resp = await fetch('/api/nutri', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'chat', text, diet })
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok || !data.ok) throw new Error(data.error || 'ia_indisponivel');
+                    replyText = data.reply;
+                } catch (e) {
+                    replyText = "Consigo trocar itens do cardápio por aqui (ex.: “substituir ovo”). Para conversa livre, a IA ainda não está configurada neste app.";
                 }
-
-                chatMsgs.innerHTML += `<div class="msg-bubble msg-ia">${replyText}</div>`;
-                chatMsgs.scrollTop = chatMsgs.scrollHeight;
-            }, 700);
+            }
+            const iaBubble = document.createElement('div');
+            iaBubble.className = 'msg-bubble msg-ia';
+            iaBubble.innerText = replyText;
+            chatMsgs.appendChild(iaBubble);
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
         }
 
         function removeExercise(dayKey, index) {
@@ -2053,6 +2111,7 @@
 
             const dayKey = document.getElementById('daySelect').value;
             let maxWeightToday = 0;
+            const loadsSnapshot = {};
 
             if (generatedWorkouts[dayKey]) {
                 generatedWorkouts[dayKey].forEach(ex => {
@@ -2068,6 +2127,7 @@
                         }
                     }
                     if(maxK > 0) {
+                        loadsSnapshot[ex.id] = { name: localStorage.getItem(`custom_name_${ex.id}`) || ex.name, maxKg: maxK, maxReps: maxR };
                         if(maxK > maxWeightToday) maxWeightToday = maxK;
                         lastData.maxKg = maxK;
                         lastData.maxReps = maxR;
@@ -2078,7 +2138,7 @@
 
             let history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
             history = history.filter(h => h.date !== todayDateStr);
-            history.push({ date: todayDateStr, duration: durationMin, kcal: Math.round(burnedKcal), maxWeight: maxWeightToday || 45 });
+            history.push({ date: todayDateStr, ts: Date.now(), day: dayKey, duration: durationMin, kcal: Math.round(burnedKcal), maxWeight: maxWeightToday, loads: loadsSnapshot });
             localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(history));
 
             localStorage.removeItem(`workout_start_${currentUser.email}`);
@@ -2111,7 +2171,7 @@
                 });
             });
 
-            cardHtml += `<div class="vc-footer">Powered by Nutri Coach Gemini IA</div></div>`;
+            cardHtml += `<div class="vc-footer">Diário Natural & Nutri Coach</div></div>`;
             lastExportMarkdown = markdownText + `========================================\nGerado por Diário Natural & Nutri Coach`;
 
             document.getElementById('exportModalTitle').innerText = "🎨 Ficha Semanal de Treino";
@@ -2137,7 +2197,7 @@
                 });
             });
 
-            cardHtml += `<div class="vc-footer">Powered by Nutri Coach Gemini IA</div></div>`;
+            cardHtml += `<div class="vc-footer">Diário Natural & Nutri Coach</div></div>`;
             lastExportMarkdown = markdownText + `========================================\nGerado por Diário Natural & Nutri Coach`;
 
             document.getElementById('exportModalTitle').innerText = "🎨 Cardápio & Compras da Semana";
@@ -2195,9 +2255,73 @@
             container.innerHTML = html;
         }
 
-        function renderComparison() { document.getElementById('compareContainer').innerHTML = `<div class="empty-msg">Registre mais sessões para comparar.</div>`; }
-        function saveBodyMeasures() { alert('Medidas salvas!'); }
-        function renderBodyHistory() { document.getElementById('bodyHistoryContainer').innerHTML = `<div class="empty-msg">Nenhum registro corporal ainda.</div>`; }
+        function renderComparison() {
+            const container = document.getElementById('compareContainer');
+            const dayKey = document.getElementById('compareDaySelect').value;
+            const history = (JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [])
+                .filter(h => h.loads && Object.keys(h.loads).length && (!h.day || h.day === dayKey));
+            if (history.length === 0) {
+                container.innerHTML = `<div class="empty-msg">Finalize um treino desta ficha para comparar suas cargas aqui.</div>`;
+                return;
+            }
+            const last = history[history.length - 1];
+            const prev = history.length > 1 ? history[history.length - 2] : null;
+            let html = `<div class="report-day-title">ÚLTIMO TREINO (${last.date})${prev ? ` × ANTERIOR (${prev.date})` : ''}</div>`;
+            Object.keys(last.loads).forEach(exId => {
+                const cur = last.loads[exId];
+                const before = prev && prev.loads[exId] ? prev.loads[exId].maxKg : null;
+                const diff = before === null ? 'primeiro registro' : (cur.maxKg > before ? `▲ +${(cur.maxKg - before)}kg` : (cur.maxKg < before ? `▼ ${(cur.maxKg - before)}kg` : '= mesma carga'));
+                html += `<div class="report-item"><div style="font-size:0.85rem; font-weight:800; color:var(--text-highlight);">${cur.name}</div><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">${cur.maxKg}kg × ${cur.maxReps} reps${before !== null ? ` (antes ${before}kg)` : ''} — <b>${diff}</b></div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function saveBodyMeasures() {
+            const fields = { weight: 'm_weight', waist: 'm_waist', arm: 'm_arm', thigh: 'm_thigh' };
+            const record = { date: new Date().toLocaleDateString('pt-BR'), ts: Date.now() };
+            let filled = 0;
+            Object.keys(fields).forEach(k => {
+                const v = parseFloat(document.getElementById(fields[k]).value);
+                if (v > 0) { record[k] = v; filled++; }
+            });
+            if (!filled) return alert('Preencha pelo menos uma medida.');
+            const key = `body_measures_${currentUser.email}`;
+            const list = JSON.parse(localStorage.getItem(key)) || [];
+            list.push(record);
+            localStorage.setItem(key, JSON.stringify(list));
+            Object.values(fields).forEach(id => document.getElementById(id).value = '');
+            renderBodyHistory();
+            alert('Medidas salvas neste aparelho!');
+        }
+
+        function deleteBodyMeasure(ts) {
+            if (!confirm('Apagar este registro de medidas?')) return;
+            const key = `body_measures_${currentUser.email}`;
+            const list = (JSON.parse(localStorage.getItem(key)) || []).filter(r => r.ts !== ts);
+            localStorage.setItem(key, JSON.stringify(list));
+            renderBodyHistory();
+        }
+
+        function renderBodyHistory() {
+            const container = document.getElementById('bodyHistoryContainer');
+            const list = JSON.parse(localStorage.getItem(`body_measures_${currentUser.email}`)) || [];
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-msg">Nenhum registro corporal ainda.</div>`;
+                return;
+            }
+            const labels = { weight: 'Peso', waist: 'Cintura', arm: 'Braço', thigh: 'Coxa' };
+            const units = { weight: 'kg', waist: 'cm', arm: 'cm', thigh: 'cm' };
+            let html = '';
+            [...list].reverse().forEach((r, idx, arr) => {
+                const prev = arr[idx + 1];
+                const parts = Object.keys(labels).filter(k => r[k]).map(k => {
+                    const d = prev && prev[k] ? ` (${r[k] > prev[k] ? '+' : ''}${(r[k] - prev[k]).toFixed(1).replace('.', ',')})` : '';
+                    return `${labels[k]}: <b>${String(r[k]).replace('.', ',')}${units[k]}</b>${d}`;
+                }).join(' • ');
+                html += `<div class="report-item"><div style="font-size:0.85rem; font-weight:800; color:var(--text-highlight);">📅 ${r.date}</div><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">${parts}</div><button class="timer-btn" style="margin-top:8px; color:var(--danger);" onclick="deleteBodyMeasure(${r.ts})">Apagar</button></div>`;
+            });
+            container.innerHTML = html;
+        }
 
         // Funções do Painel do Personal Trainer & Monitoramento de Alunos
         function openNewStudentModal() {

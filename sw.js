@@ -31,7 +31,7 @@ messaging.onBackgroundMessage((payload) => {
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v2';
+const CACHE_NAME = 'diario-natural-v3';
 const assetsToCache = [
   './',
   './index.html',
@@ -73,13 +73,14 @@ self.addEventListener('fetch', (event) => {
       return;
   }
 
+  // Rede primeiro (app sempre atualizado), cache só como reserva offline.
+  // Nunca cacheia chamadas de API.
+  if (event.request.url.includes('/api/')) return;
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      // Se tem no cache (offline), retorna. Se não, tenta baixar da internet.
-      return response || fetch(event.request).catch(() => {
-        // Se estiver offline e a requisição falhar, retorna o index.html por padrão
-        return caches.match('./index.html');
-      });
-    })
+    fetch(event.request).then((response) => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      return response;
+    }).catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
   );
 });
