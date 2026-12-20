@@ -31,7 +31,7 @@ messaging.onBackgroundMessage((payload) => {
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v3';
+const CACHE_NAME = 'diario-natural-v4';
 const assetsToCache = [
   './',
   './index.html',
