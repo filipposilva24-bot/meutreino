@@ -607,6 +607,7 @@
                         <div class="question-sub" style="margin: 0;">Gerencie seus alunos e monte fichas personalizadas.</div>
                     </div>
                     <button class="btn-primary" style="width: auto; height: 38px; padding: 0 12px; margin: 0; font-size: 0.8rem;" onclick="openNewStudentModal()">+ NOVO ALUNO</button>
+                    <button class="btn-primary btn-secondary" style="width: auto; height: 38px; padding: 0 12px; margin: 0; font-size: 0.8rem;" onclick="switchRole('aluno')">🏋️ MODO ALUNO</button>
                 </div>
                 
                 <div id="studentsListContainer" style="margin-top: 16px;">
@@ -829,6 +830,8 @@
             <div id="pushSettings"></div>
             <button class="btn-primary" onclick="closeProfileModal(); if(window.__meutreinoOpenCloud) window.__meutreinoOpenCloud(); else showToast('Nuvem carregando ou offline. Tente de novo em instantes.', true);">☁️ CONTA NA NUVEM</button>
             <button class="btn-primary btn-secondary" onclick="closeProfileModal(); resetWorkoutPlan();">🔄 REFAZER PERGUNTAS / NOVA FICHA</button>
+            <button class="btn-primary btn-secondary" onclick="closeProfileModal(); toggleRole();">🔁 TROCAR PAPEL (ALUNO / PERSONAL)</button>
+            <button class="btn-primary btn-secondary" onclick="requestNotificationPermission(true);">🔔 PERMISSÃO DE NOTIFICAÇÃO DO DESCANSO</button>
             <button class="btn-primary btn-secondary" style="color:#fca5a5;" onclick="closeProfileModal(); logoutLocal();">SAIR DESTE APARELHO</button>
             <button class="btn-primary btn-secondary" onclick="closeProfileModal()">FECHAR</button>
         </div>
@@ -947,9 +950,32 @@
             setTheme(keys[nextIdx]);
         }
 
-        function requestNotificationPermission() {
-            if ("Notification" in window && Notification.permission !== "granted") {
-                Notification.requestPermission();
+        let notificationDeniedToastShown = false;
+        function requestNotificationPermission(explicit) {
+            if (!("Notification" in window)) {
+                if (explicit) showToast('Este navegador não suporta notificações. O aviso de descanso aparece dentro do app, com som e vibração.', true);
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                if (explicit) showToast('🔔 Notificações já permitidas neste aparelho. Ao fim do descanso você recebe o aviso.');
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                if (explicit || !notificationDeniedToastShown) {
+                    notificationDeniedToastShown = true;
+                    showToast('Notificações bloqueadas neste aparelho. Libere nos ajustes do navegador/app; enquanto isso o fim do descanso avisa dentro do app, com som.', true);
+                }
+                return;
+            }
+            // 'default': pede no gesto do usuário (começar treino ou botão do Perfil).
+            try {
+                const p = Notification.requestPermission();
+                if (p && p.then) p.then(perm => {
+                    if (perm === 'granted') showToast('🔔 Notificações permitidas. Ao fim do descanso você recebe o aviso.');
+                    else if (explicit) showToast('Permissão não concedida. O fim do descanso continua avisando dentro do app, com som e vibração.', true);
+                }).catch(() => { if (explicit) showToast('Não consegui pedir a permissão agora. O aviso de descanso aparece dentro do app.', true); });
+            } catch (e) {
+                if (explicit) showToast('Não consegui pedir a permissão agora. O aviso de descanso aparece dentro do app.', true);
             }
         }
 
@@ -958,10 +984,10 @@
                 try {
                     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
                         navigator.serviceWorker.ready.then(reg => {
-                            reg.showNotification(title, { body: body, icon: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="%233b82f6"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>' });
+                            reg.showNotification(title, { body: body, icon: '/icon-192.png' });
                         });
                     } else {
-                        new Notification(title, { body: body, icon: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="%233b82f6"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>' });
+                        new Notification(title, { body: body, icon: '/icon-192.png' });
                     }
                 } catch(e) {}
             }
@@ -1357,10 +1383,34 @@
             });
         }
         function resetWorkoutPlan() {
-            confirmInApp('Refazer as perguntas?', 'Sua ficha atual será substituída por uma nova ao responder o onboarding. Histórico, cargas e medidas não são apagados.', 'REFAZER FICHA', function() {
+            confirmInApp('Refazer as perguntas?', 'Você volta para a escolha aluno/personal e responde o onboarding de novo. Histórico, cargas, medidas e alunos cadastrados não são apagados.', 'REFAZER FICHA', function() {
                 localStorage.removeItem(`workout_${currentUser.email}`);
+                sessionStorage.setItem('force_onboarding', '1');
                 location.reload();
             });
+        }
+
+        function switchRole(role) {
+            if (!currentUser) return;
+            const isPersonal = localStorage.getItem(`is_personal_account_${currentUser.email}`) === 'true';
+            if ((role === 'personal') === isPersonal) {
+                showToast(role === 'personal' ? 'Você já está no modo personal.' : 'Você já está no modo aluno.');
+                return;
+            }
+            confirmInApp(role === 'personal' ? 'Entrar no modo personal?' : 'Voltar para o modo aluno?',
+                role === 'personal'
+                    ? 'Você vai para o painel de alunos. Seu treino, histórico e medidas continuam salvos.'
+                    : 'Você volta para o seu treino como aluno. Os alunos cadastrados continuam salvos no painel do personal.',
+                role === 'personal' ? 'MODO PERSONAL' : 'MODO ALUNO', function() {
+                    localStorage.setItem(`is_personal_account_${currentUser.email}`, role === 'personal' ? 'true' : 'false');
+                    userAnswers.role = role;
+                    location.reload();
+                });
+        }
+
+        function toggleRole() {
+            const isPersonal = currentUser && localStorage.getItem(`is_personal_account_${currentUser.email}`) === 'true';
+            switchRole(isPersonal ? 'aluno' : 'personal');
         }
 
         function startFlowAfterAuth() {
@@ -1368,6 +1418,14 @@
             document.getElementById('badgeStatus').innerText = (currentUser.name || currentUser.email.split('@')[0]).toUpperCase();
             
             let isPersonalAccount = localStorage.getItem(`is_personal_account_${currentUser.email}`) === 'true';
+
+            if (sessionStorage.getItem('force_onboarding') === '1') {
+                sessionStorage.removeItem('force_onboarding');
+                document.getElementById('personalDashboardView').style.display = 'none';
+                document.getElementById('onboardingView').style.display = 'block';
+                document.getElementById('step0').style.display = 'block';
+                return;
+            }
             
             if (isPersonalAccount || userAnswers.role === 'personal') {
                 currentUser.role = 'personal';
@@ -1532,7 +1590,19 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function ensureSessionStarted() {
+            if (!currentUser) return;
+            const key = `workout_start_${currentUser.email}`;
+            if (!localStorage.getItem(key)) {
+                globalStartTime = Date.now();
+                localStorage.setItem(key, globalStartTime);
+                isWorkoutRunning = true;
+                runGlobalStopwatch();
+            }
+        }
+
         function handleInputLiveSave(exId, setNum, fieldType, val) {
+            ensureSessionStarted();
             const dayKey = document.getElementById('daySelect').value;
             const storageKey = `live_${currentUser.email}_${dayKey}_${exId}_${fieldType}_${setNum}`;
             localStorage.setItem(storageKey, val);
@@ -1568,7 +1638,7 @@
                     if (energyMode === 'low' && effectiveSets > 2) effectiveSets -= 1;
                 }
 
-                let historyHTML = (!isWarmupPhase && lastData.maxKg) ? `<div class="history-badge">Meta Anterior: ${lastData.maxKg}kg (${lastData.maxReps} reps)</div>` : '';
+                let historyHTML = (!isWarmupPhase && lastData.maxKg) ? `<div class="history-badge">Meta Anterior: ${lastData.maxKg}kg${lastData.maxReps ? ` (${lastData.maxReps} reps)` : ''}</div>` : '';
                 let setsHTML = '';
                 
                 for (let i = 1; i <= effectiveSets; i++) {
@@ -1579,8 +1649,10 @@
                     const liveKg = localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_kg_${i}`);
                     const liveReps = localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_reps_${i}`);
                     
-                    let kgVal = liveKg !== null ? liveKg : (lastData[`kg_${i}`] || '');
-                    let repsVal = liveReps !== null ? liveReps : (lastData[`reps_${i}`] || '');
+                    // Próxima sessão começa limpa: só valores digitados nesta sessão (live_*).
+                    // A carga anterior aparece apenas na Meta Anterior, nunca repreenchida.
+                    let kgVal = liveKg !== null ? liveKg : '';
+                    let repsVal = liveReps !== null ? liveReps : '';
                     
                     if (isWarmupPhase) {
                         if(kgVal === '') kgVal = ''; 
@@ -1907,18 +1979,33 @@
             });
         }
 
+        function savedDietSwaps() {
+            try { return JSON.parse(localStorage.getItem(`diet_swaps_${currentUser.email}`) || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
         function openGroceryModal() {
             const container = document.getElementById('groceryListContainer');
             const diet = JSON.parse(localStorage.getItem(`diet_${currentUser.email}`) || 'null');
+            const swaps = savedDietSwaps();
             const prot = diet && diet.prot ? diet.prot : 160;
             const frangoKg = Math.max(1, Math.round(prot * 0.018 * 10) / 10);
             const carneKg = Math.max(0.5, Math.round(prot * 0.011 * 10) / 10);
             const arrozKg = Math.max(1, Math.round((diet && diet.carb ? diet.carb : 300) * 0.012 * 10) / 10);
+            const proteinaPrincipal = swaps.frangoPeixe ? 'Filé de Peixe / Tilápia' : 'Peito de Frango';
+            const ovosRow = swaps.removeEggs
+                ? `<div class="grocery-item-row"><input type="checkbox"> ${swaps.frangoPeixe ? 'Peixe desfiado (tilápia)' : 'Frango desfiado'} (substitui os ovos do café)</div>`
+                : `<div class="grocery-item-row"><input type="checkbox"> Ovos (3 por café da manhã)</div>`;
+            const leiteRow = swaps.leiteIogurte
+                ? `<div class="grocery-item-row"><input type="checkbox"> Iogurte Natural (substitui o leite)</div>`
+                : `<div class="grocery-item-row"><input type="checkbox"> Leite</div>`;
             container.innerHTML = `
                 <div class="grocery-cat-title">🥩 Proteínas (meta ${prot}g/dia)</div>
-                <div class="grocery-item-row"><input type="checkbox"> Peito de Frango (${frangoKg.toFixed(1).replace('.', ',')} kg)</div>
+                <div class="grocery-item-row"><input type="checkbox"> ${proteinaPrincipal} (${frangoKg.toFixed(1).replace('.', ',')} kg)</div>
                 <div class="grocery-item-row"><input type="checkbox"> Patinho Moído (${carneKg.toFixed(1).replace('.', ',')} kg)</div>
+                ${ovosRow}
                 <div class="grocery-cat-title">🥚 Laticínios & Derivados</div>
+                ${leiteRow}
                 <div class="grocery-item-row"><input type="checkbox"> Queijo Minas Light / Requeijão</div>
                 <div class="grocery-item-row"><input type="checkbox"> Whey Protein</div>
                 <div class="grocery-cat-title">🌾 Carboidratos & Frutas</div>
@@ -1949,7 +2036,8 @@
             let carb = Math.round((goal === 'perda' ? w * 2.5 : w * 4.2) * sexFactor);
 
             const dietSummary = { kcal: Math.round(kcal), prot, carb, water: ((w * 38) / 1000).toFixed(1), sex, weight: w };
-            weeklyDietData = generateFullWeeklyMenu(false);
+            // Regenerar a dieta mantém as trocas já escolhidas (leite/frango/ovo).
+            weeklyDietData = generateFullWeeklyMenu(savedDietSwaps());
             localStorage.setItem(`diet_${currentUser.email}`, JSON.stringify(dietSummary));
             localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
 
@@ -2012,18 +2100,21 @@
                     { title: "🌙 Jantar & Ceia", items: ["Sopa proteica"] }
                 ]
             };
-            if (opts.leiteIogurte || opts.frangoPeixe) {
+            if (opts.removeEggs || opts.leiteIogurte || opts.frangoPeixe) {
                 Object.keys(menu).forEach(day => menu[day].forEach(meal => {
                     meal.items = meal.items.map(it => {
                         let out = it;
-                        if (opts.leiteIogurte) out = out.replace(/Café com leite/g, 'Café com iogurte natural ao lado')
-                            .replace(/Vitamina: leite, banana e aveia/g, 'Vitamina: iogurte natural, banana e aveia')
-                            .replace(/Vitamina de banana/g, 'Vitamina de banana com iogurte natural')
+                        if (opts.removeEggs) out = out.replace(/Omelete fit ou queijo light/gi, 'Queijo light com pão integral')
+                            .replace(/\bovos?\b/gi, opts.frangoPeixe ? 'peixe desfiado (tilápia)' : 'frango desfiado');
+                        if (opts.leiteIogurte) out = out.replace(/Café com leite/gi, 'Café com iogurte natural ao lado')
+                            .replace(/Vitamina: leite, banana e aveia/gi, 'Vitamina: iogurte natural, banana e aveia')
+                            .replace(/Vitamina proteica com Whey e aveia/gi, 'Vitamina proteica com iogurte natural, Whey e aveia')
+                            .replace(/Vitamina de banana(?! com iogurte)/gi, 'Vitamina de banana com iogurte natural')
                             .replace(/\bleite\b/gi, 'iogurte natural');
-                        if (opts.frangoPeixe) out = out.replace(/peito de frango grelhado/g, 'filé de peixe grelhado (tilápia)')
+                        if (opts.frangoPeixe) out = out.replace(/peito de frango grelhado/gi, 'filé de peixe grelhado (tilápia)')
+                            .replace(/tilápia ou frango/gi, 'tilápia')
                             .replace(/frango desfiado/gi, 'peixe desfiado (tilápia)')
-                            .replace(/160g de frango/g, '160g de peixe (tilápia)')
-                            .replace(/Frango com/g, 'Peixe com')
+                            .replace(/160g de frango/gi, '160g de peixe (tilápia)')
                             .replace(/\bfrango\b/gi, 'peixe (tilápia)');
                         return out;
                     });
@@ -2036,7 +2127,13 @@
             const saved = localStorage.getItem(`diet_${currentUser.email}`);
             const savedMenu = localStorage.getItem(`weekly_menu_${currentUser.email}`);
             if (saved) displayDietResult(JSON.parse(saved));
-            if (savedMenu) { weeklyDietData = JSON.parse(savedMenu); renderWeeklyMenu(); }
+            if (savedMenu) {
+                const swaps = savedDietSwaps();
+                // Reaplica as trocas salvas: menu antigo não volta com leite/frango/ovo.
+                weeklyDietData = (swaps.removeEggs || swaps.leiteIogurte || swaps.frangoPeixe)
+                    ? generateFullWeeklyMenu(swaps) : JSON.parse(savedMenu);
+                renderWeeklyMenu();
+            }
             restoreChat();
         }
 
@@ -2105,15 +2202,17 @@
 
             const lowerText = text.toLowerCase();
             let replyText = null;
-            const wantsSwap = lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como') || lowerText.includes('nao como') || lowerText.includes('sem ');
+            const wantsSwap = lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como') || lowerText.includes('nao como') || lowerText.includes('sem ') || lowerText.includes(' por ');
             const swaps = {
                 removeEggs: wantsSwap && lowerText.includes('ovo'),
                 leiteIogurte: wantsSwap && lowerText.includes('leite'),
                 frangoPeixe: wantsSwap && lowerText.includes('frango') && (lowerText.includes('peixe') || lowerText.includes('tilápia') || lowerText.includes('tilapia'))
             };
             if (swaps.removeEggs || swaps.leiteIogurte || swaps.frangoPeixe) {
-                const prev = JSON.parse(localStorage.getItem(`diet_swaps_${currentUser.email}`) || '{}');
-                const merged = Object.assign({}, prev, swaps);
+                const prev = savedDietSwaps();
+                // Só soma trocas novas: uma troca nova nunca desfaz as anteriores.
+                const merged = Object.assign({}, prev);
+                Object.keys(swaps).forEach(k => { if (swaps[k]) merged[k] = true; });
                 localStorage.setItem(`diet_swaps_${currentUser.email}`, JSON.stringify(merged));
                 weeklyDietData = generateFullWeeklyMenu(merged);
                 localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
@@ -2158,6 +2257,7 @@
         }
 
         function toggleCheck(btn, dayKey, groupName, exId, setNum) {
+            ensureSessionStarted();
             btn.classList.toggle('checked');
             const isChecked = btn.classList.contains('checked');
             
@@ -2213,6 +2313,7 @@
                     localStorage.removeItem(`active_timer_${currentUser.email}`);
                     closeTimer();
                     playBeepSound();
+                    showToast('⏰ Descanso finalizado! Hora de ir para a próxima série com força total!');
                     sendPushNotification("⏰ Descanso Finalizado!", "Hora de ir para a próxima série com força total!");
                 }
             }, 500);
@@ -2231,11 +2332,16 @@
             if(widgetTimer) widgetTimer.innerText = "00:00";
         }
 
-        function saveActiveWorkout() { 
+        function saveActiveWorkout() {
+            closeTimer(); // descanso não continua rodando depois de finalizar
             clearInterval(globalStopwatchInterval);
-            const startTimestamp = localStorage.getItem(`workout_start_${currentUser.email}`);
-            let durationMin = startTimestamp ? Math.round((Date.now() - parseInt(startTimestamp)) / 60000) : 45;
+            const startTimestamp = parseInt(localStorage.getItem(`workout_start_${currentUser.email}`) || '', 10);
+            // Duração é da sessão atual (início registrado ao começar/executar),
+            // nunca um padrão fixo nem desde um treino anterior do dia.
+            let durationMin = (startTimestamp && startTimestamp <= Date.now())
+                ? Math.round((Date.now() - startTimestamp) / 60000) : 1;
             if (durationMin < 1) durationMin = 1;
+            if (durationMin > 360) durationMin = 360; // sessão esquecida aberta não infla o relatório
 
             let burnedKcal = durationMin * 6.5; 
             const todayDateStr = new Date().toLocaleDateString('pt-BR');
@@ -2249,13 +2355,11 @@
                     let maxK = 0, maxR = 0;
                     let lastData = {};
                     for(let i=1; i<=ex.sets; i++) {
-                        let kg = parseFloat(localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_kg_${i}`)) || 0;
-                        let reps = parseFloat(localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_reps_${i}`)) || 0;
-                        if(kg > 0) {
-                            lastData[`kg_${i}`] = kg;
-                            lastData[`reps_${i}`] = reps;
-                            if(kg > maxK) { maxK = kg; maxR = reps; }
-                        }
+                        const kgEl = document.getElementById(`${ex.id}_kg_${i}`);
+                        const repsEl = document.getElementById(`${ex.id}_reps_${i}`);
+                        let kg = parseFloat(localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_kg_${i}`) ?? (kgEl ? kgEl.value : '')) || 0;
+                        let reps = parseFloat(localStorage.getItem(`live_${currentUser.email}_${dayKey}_${ex.id}_reps_${i}`) ?? (repsEl ? repsEl.value : '')) || 0;
+                        if(kg > 0 && (kg > maxK || (kg === maxK && reps > maxR))) { maxK = kg; maxR = reps; }
                     }
                     if(maxK > 0) {
                         loadsSnapshot[ex.id] = { name: localStorage.getItem(`custom_name_${ex.id}`) || ex.name, maxKg: maxK, maxReps: maxR };
@@ -2271,8 +2375,8 @@
             let history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
             history.push({ date: todayDateStr, ts: Date.now(), day: dayKey, duration: durationMin, kcal: Math.round(burnedKcal), maxWeight: maxWeightToday, loads: loadsSnapshot });
             localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(history));
-            // Limpa checks, tags F/D e cargas digitadas desta ficha para o próximo treino começar limpo.
-            // As cargas salvas viram "Meta Anterior" (last_*) e preenchem os campos.
+            // Limpa checks, tags F/D e cargas/reps digitados desta ficha: o próximo
+            // treino começa com os campos vazios; a referência é só a Meta Anterior.
             if (generatedWorkouts[dayKey]) {
                 generatedWorkouts[dayKey].forEach(ex => {
                     for (let i = 1; i <= 12; i++) {

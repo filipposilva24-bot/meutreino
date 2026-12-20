@@ -44,7 +44,7 @@ self.addEventListener('notificationclick', (event) => {
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v6';
+const CACHE_NAME = 'diario-natural-v7';
 const assetsToCache = [
   './',
   './index.html',
@@ -52,6 +52,9 @@ const assetsToCache = [
   './push.js',
   './manifest.json',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
 ];
 

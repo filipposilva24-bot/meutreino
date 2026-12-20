@@ -1,1 +1,23 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","crons":[{"path":"/api/push-cron","schedule":"0 21 * * *"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/push-cron",
+      "schedule": "0 21 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/icon-192.png",
+      "destination": "/api/icon?size=192"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/api/icon?size=512"
+    },
+    {
+      "source": "/icon-maskable-512.png",
+      "destination": "/api/icon?size=512&maskable=1"
+    }
+  ]
+}

@@ -179,16 +179,40 @@
       location.reload();
     });
   }
+  function cloudToast(msg) {
+    if (window.showToast) { window.showToast(msg); return; }
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:100000;max-width:calc(100% - 32px);background:rgba(16,185,129,.96);color:#fff;padding:14px 16px;border-radius:14px;font-weight:800;font-size:.88rem;font-family:sans-serif;text-align:center';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 5000);
+  }
   function signOutCloud() {
     var email = (auth.currentUser || {}).email || '';
     var uid = currentUid;
     lastPushed = '';
-    removeThisDevicePush().then(function () { return push(uid); }).then(function () { return auth.signOut(); }).then(function () {
+    var done = function () {
       clearLocalAccountData(email);
+      try { sessionStorage.setItem('cloud_signed_out_notice', '1'); } catch (e) {}
       location.reload();
-    }).catch(function () {
-      auth.signOut().then(function () { clearLocalAccountData(email); location.reload(); });
+    };
+    removeThisDevicePush().then(function () { return push(uid); }).then(function () { return auth.signOut(); }).then(done).catch(function () {
+      auth.signOut().then(done).catch(done);
     });
+  }
+  function confirmSignOut(wrap) {
+    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
+      '<h3 style="margin:0 0 6px">Sair da conta?</h3>' +
+      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Antes de sair, o app sincroniza seus dados com a nuvem e depois apaga a cópia local desta conta deste aparelho, para o convidado não ver suas cargas, dieta e medidas. Seus dados continuam salvos na nuvem e voltam quando você entrar de novo.</p>' +
+      '<button id="cloudSignOutConfirm" style="width:100%;padding:13px;border:1px solid #c62828;border-radius:10px;background:none;color:#ef9a9a;font-weight:700;margin:0 0 10px">Sincronizar, sair e limpar a cópia local</button>' +
+      '<button id="cloudSignOutCancel" style="width:100%;padding:10px;border:0;background:none;color:#ccc">Cancelar e continuar conectado</button></div>';
+    document.getElementById('cloudSignOutCancel').onclick = function () { wrap.remove(); openAccountMenu(); };
+    document.getElementById('cloudSignOutConfirm').onclick = function () {
+      var btn = document.getElementById('cloudSignOutConfirm');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando e saindo...';
+      signOutCloud();
+    };
   }
   function deleteAccount() {
     var user = auth.currentUser;
@@ -224,7 +248,7 @@
     document.body.appendChild(wrap);
     document.getElementById('cloudClose').onclick = function () { wrap.remove(); };
     document.getElementById('cloudSyncNow').onclick = function () { lastPushed = ''; push(currentUid); wrap.remove(); };
-    document.getElementById('cloudSignOut').onclick = function () { wrap.remove(); signOutCloud(); };
+    document.getElementById('cloudSignOut').onclick = function () { confirmSignOut(wrap); };
     document.getElementById('cloudDelete').onclick = function () {
       var btn = document.getElementById('cloudDelete');
       if (btn.dataset.armed !== '1') {
@@ -312,6 +336,12 @@
   }
   function start() {
     makePill(); fixTexts(); hookApp();
+    try {
+      if (sessionStorage.getItem('cloud_signed_out_notice') === '1') {
+        sessionStorage.removeItem('cloud_signed_out_notice');
+        setTimeout(function () { cloudToast('Você saiu da conta. Dados sincronizados na nuvem e cópia local apagada deste aparelho.'); }, 400);
+      }
+    } catch (e) {}
     loadScript(SDK + 'firebase-app-compat.js')
       .then(function () { return loadScript(SDK + 'firebase-auth-compat.js'); })
       .then(function () { return loadScript(SDK + 'firebase-firestore-compat.js'); })
