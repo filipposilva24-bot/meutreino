@@ -1326,7 +1326,7 @@
         function openAparelhoModal(exercicio, grupo, seriesReps) {
             const limitacao = (currentUser && localStorage.getItem(`user_limit_${currentUser.email}`)) || userAnswers.limit || 'nenhuma';
             aparelhoContextoAtual = { exercicio, grupo, seriesReps, limitacao };
-            document.getElementById('aparelhoContexto').innerText = `Exercício da ficha: ${exercicio}${seriesReps ? ` · ${seriesReps}` : ''}${grupo ? ` · ${grupo}` : ''}`;
+            document.getElementById('aparelhoContexto').textContent = `Exercício da ficha: ${exercicio}${seriesReps ? ` · ${seriesReps}` : ''}${grupo ? ` · ${grupo}` : ''}`;
             document.getElementById('aparelhoResult').innerHTML = '';
             const preview = document.getElementById('aparelhoPreview');
             preview.style.display = 'none';
