@@ -107,7 +107,7 @@
     var code = (e && e.code) || '';
     if (code === 'auth/invalid-email') return 'E-mail invalido.';
     if (code === 'auth/weak-password') return 'A senha precisa ter pelo menos 6 caracteres.';
-    if (code === 'auth/email-already-in-use') return 'Ja existe conta com esse e-mail e a senha nao confere.';
+    if (code === 'auth/email-already-in-use') return 'Ja existe conta com esse e-mail e a senha nao confere. Confira a senha ou use Esqueci minha senha.';
     if (code === 'auth/too-many-requests') return 'Muitas tentativas. Espere um pouco e tente de novo.';
     if (code === 'auth/network-request-failed') return 'Sem conexao com a internet.';
     return 'Nao consegui entrar agora (' + (code || 'erro') + ').';
@@ -121,15 +121,16 @@
       .then(function (cred) { return finishLogin(cred.user, name); })
       .catch(function (e) {
         if (e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password') {
-          if (confirm('Conta nao encontrada ou senha errada.\n\nCriar uma conta nova com esse e-mail e essa senha? Os dados deste aparelho serao enviados para a nuvem.')) {
-            auth.createUserWithEmailAndPassword(email, password)
-              .then(function (cred) {
-                if (name) cred.user.updateProfile({ displayName: name }).catch(function () {});
-                return finishLogin(cred.user, name);
-              })
-              .catch(function (e2) { alert(friendlyError(e2)); setStatus('Nuvem: nao conectado'); });
-          } else { setStatus('Nuvem: nao conectado'); }
-        } else { alert(friendlyError(e)); setStatus('Nuvem: nao conectado'); }
+          /* Sem conta ainda: cria com o e-mail/senha digitados.
+             Se a conta ja existe, o Firebase recusa e avisamos. */
+          setStatus('Nuvem: criando conta...');
+          auth.createUserWithEmailAndPassword(email, password)
+            .then(function (cred) {
+              if (name) cred.user.updateProfile({ displayName: name }).catch(function () {});
+              return finishLogin(cred.user, name);
+            })
+            .catch(function (e2) { alert(friendlyError(e2)); setStatus('Nuvem: entrar / criar conta'); });
+        } else { alert(friendlyError(e)); setStatus('Nuvem: entrar / criar conta'); }
       });
   }
   function finishLogin(user, name) {
@@ -143,6 +144,28 @@
       location.reload();
     });
   }
+  function signOutCloud() {
+    auth.signOut().then(function () {
+      localStorage.removeItem('saas_user');
+      location.reload();
+    });
+  }
+  function openAccountMenu() {
+    if (document.getElementById('cloudModal')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'cloudModal';
+    wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
+      '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
+      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Conectado como ' + auth.currentUser.email + '. Treino e dieta sincronizam automaticamente.</p>' +
+      '<button id="cloudSyncNow" style="width:100%;padding:13px;border:0;border-radius:10px;background:#2e7d32;color:#fff;font-weight:700;margin:0 0 10px">Sincronizar agora</button>' +
+      '<button id="cloudSignOut" style="width:100%;padding:13px;border:1px solid #c62828;border-radius:10px;background:none;color:#ef9a9a;font-weight:700;margin:0 0 10px">Sair da conta</button>' +
+      '<button id="cloudClose" style="width:100%;padding:10px;border:0;background:none;color:#ccc">Fechar</button></div>';
+    document.body.appendChild(wrap);
+    document.getElementById('cloudClose').onclick = function () { wrap.remove(); };
+    document.getElementById('cloudSyncNow').onclick = function () { lastPushed = ''; push(currentUid); wrap.remove(); };
+    document.getElementById('cloudSignOut').onclick = function () { wrap.remove(); signOutCloud(); };
+  }
   function openModal() {
     if (document.getElementById('cloudModal')) return;
     var wrap = document.createElement('div');
@@ -150,7 +173,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
     wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
       '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
-      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Entre ou crie sua conta para sincronizar treino e dieta entre aparelhos. No primeiro login, os dados deste aparelho sobem para a nuvem sem apagar nada.</p>' +
+      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Entre ou crie sua conta para sincronizar treino e dieta entre aparelhos. Se ainda nao tem conta, ela e criada com o e-mail e a senha digitados, e os dados deste aparelho sobem para a nuvem sem apagar nada.</p>' +
       '<input id="cloudName" placeholder="Seu nome (so ao criar conta)" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
       '<input id="cloudEmail" type="email" placeholder="E-mail" autocomplete="email" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
       '<input id="cloudPassword" type="password" placeholder="Senha (min. 6 caracteres)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
@@ -176,16 +199,8 @@
     pill.style.cssText = 'position:fixed;left:12px;bottom:86px;z-index:99998;background:rgba(13,18,14,.92);color:#a5d6a7;border:1px solid #2e7d32;border-radius:999px;padding:8px 14px;font-size:13px;font-family:sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
     pill.textContent = 'Nuvem: carregando...';
     pill.onclick = function () {
-      if (currentUid && auth.currentUser) {
-        if (confirm('Conectado na nuvem como ' + auth.currentUser.email + '.\n\nSincronizar agora? (Cancelar = sair da conta; os dados ficam neste aparelho e na nuvem)')) {
-          lastPushed = ''; push(currentUid);
-        } else if (confirm('Sair da conta na nuvem neste aparelho?')) {
-          auth.signOut().then(function () {
-            localStorage.removeItem('saas_user');
-            location.reload();
-          });
-        }
-      } else { openModal(); }
+      if (currentUid && auth && auth.currentUser) openAccountMenu();
+      else openModal();
     };
     document.body.appendChild(pill);
   }
@@ -194,7 +209,10 @@
     var node;
     while ((node = walker.nextNode())) {
       if (node.nodeValue.indexOf('sem conta na nuvem por enquanto') >= 0) {
-        node.nodeValue = node.nodeValue.replace('Treino e dieta salvos neste aparelho (sem conta na nuvem por enquanto)', 'Entre para sincronizar treino e dieta na nuvem, ou use como convidado neste aparelho');
+        node.nodeValue = node.nodeValue.replace('(sem conta na nuvem por enquanto)', '(ou entre na nuvem para sincronizar)');
+      }
+      if (node.nodeValue.indexOf('TREINO E DIETA SALVOS NESTE APARELHO') >= 0) {
+        node.nodeValue = node.nodeValue.replace('TREINO E DIETA SALVOS NESTE APARELHO', 'CONTA NA NUVEM + MODO CONVIDADO');
       }
     }
   }
@@ -204,17 +222,12 @@
       var email = (document.getElementById('authEmail') || {}).value || '';
       var password = (document.getElementById('authPassword') || {}).value || '';
       var name = ((document.getElementById('authName') || {}).value || '').trim();
+      if (!password) { openModal(); return; }
       doAuth(email, password, name);
     };
     window.handleBadgeClick = function () {
-      if (currentUid && auth && auth.currentUser) {
-        if (confirm('Deseja sair da sua conta? Os dados ficam salvos na nuvem e neste aparelho.')) {
-          auth.signOut().then(function () {
-            localStorage.removeItem('saas_user');
-            location.reload();
-          });
-        }
-      } else if (originalBadge) { originalBadge(); }
+      if (currentUid && auth && auth.currentUser) openAccountMenu();
+      else if (originalBadge) originalBadge();
     };
   }
   function start() {
