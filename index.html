@@ -870,6 +870,7 @@
         let activeDietDay = 'seg';
         
         let timerInterval = null;
+        let timerGeneration = 0;
         let globalStopwatchInterval = null;
         let globalStartTime = null;
         let isWorkoutRunning = false;
@@ -2273,6 +2274,7 @@
         }
 
         function startRestTimer(seconds) {
+            timerGeneration++;
             clearInterval(timerInterval);
             const targetTime = Date.now() + (seconds * 1000);
             localStorage.setItem(`active_timer_${currentUser.email}`, targetTime);
@@ -2282,6 +2284,11 @@
 
         function checkRunningTimerOnLoad() {
             const savedTarget = localStorage.getItem(`active_timer_${currentUser.email}`);
+            // Sem sessao em andamento (ex.: treino finalizado), timer nao revive.
+            if (savedTarget && !localStorage.getItem(`workout_start_${currentUser.email}`)) {
+                closeTimer();
+                return;
+            }
             if (savedTarget) {
                 const remainingMs = parseInt(savedTarget) - Date.now();
                 if (remainingMs > 0) {
@@ -2295,7 +2302,9 @@
 
         function runTimerLoop() {
             clearInterval(timerInterval);
+            const generation = timerGeneration;
             timerInterval = setInterval(() => {
+                if (generation !== timerGeneration) { clearInterval(timerInterval); return; }
                 const savedTarget = localStorage.getItem(`active_timer_${currentUser.email}`);
                 if (!savedTarget) { clearInterval(timerInterval); return; }
 
@@ -2325,11 +2334,26 @@
         }
 
         function closeTimer() {
+            timerGeneration++;
             clearInterval(timerInterval);
-            localStorage.removeItem(`active_timer_${currentUser.email}`);
-            document.getElementById('timerModal').style.display = 'none';
+            timerInterval = null;
+            // Remove o timer persistido de qualquer perfil (conta/convidado).
+            Object.keys(localStorage).forEach(k => {
+                if (k.indexOf('active_timer_') === 0) localStorage.removeItem(k);
+            });
+            const modal = document.getElementById('timerModal');
+            if (modal) modal.style.display = 'none';
+            const display = document.getElementById('timerDisplay');
+            if (display) display.innerText = "00:00";
             const widgetTimer = document.getElementById('widgetTimerDisplay');
             if(widgetTimer) widgetTimer.innerText = "00:00";
+        }
+        function clearSessionInputsVisual() {
+            // Limpa na hora o que esta na tela, sem depender de recarregar.
+            document.querySelectorAll('#activeWorkoutContainer input').forEach(inp => { inp.value = ''; });
+            document.querySelectorAll('#activeWorkoutContainer .check-btn.checked').forEach(b => b.classList.remove('checked'));
+            document.querySelectorAll('#activeWorkoutContainer .tag-btn').forEach(b => { b.className = 'tag-btn'; });
+            document.querySelectorAll('#activeWorkoutContainer [id^="pr_alert_"]').forEach(el => { el.innerHTML = ''; });
         }
 
         function saveActiveWorkout() {
@@ -2377,16 +2401,12 @@
             localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(history));
             // Limpa checks, tags F/D e cargas/reps digitados desta ficha: o próximo
             // treino começa com os campos vazios; a referência é só a Meta Anterior.
-            if (generatedWorkouts[dayKey]) {
-                generatedWorkouts[dayKey].forEach(ex => {
-                    for (let i = 1; i <= 12; i++) {
-                        localStorage.removeItem(`check_${currentUser.email}_${dayKey}_${ex.id}_${i}`);
-                        localStorage.removeItem(`tag_${dayKey}_${ex.id}_${i}`);
-                        localStorage.removeItem(`live_${currentUser.email}_${dayKey}_${ex.id}_kg_${i}`);
-                        localStorage.removeItem(`live_${currentUser.email}_${dayKey}_${ex.id}_reps_${i}`);
-                    }
-                });
-            }
+            Object.keys(localStorage).forEach(k => {
+                if (k.indexOf(`live_${currentUser.email}_`) === 0 ||
+                    k.indexOf(`check_${currentUser.email}_`) === 0 ||
+                    k.indexOf('tag_') === 0) localStorage.removeItem(k);
+            });
+            clearSessionInputsVisual();
 
             localStorage.removeItem(`workout_start_${currentUser.email}`);
             isWorkoutRunning = false;
@@ -2404,6 +2424,8 @@
             document.getElementById('workoutStatusLabel').style.color = 'var(--accent-green)';
             showToast(`🔥 Treino finalizado e salvo! ${durationMin} min • ~${Math.round(burnedKcal)} kcal. Cargas viraram sua Meta Anterior.`);
             renderActiveWorkout();
+            clearSessionInputsVisual();
+            closeTimer();
             renderReport();
             renderComparison();
             renderStreakCalendar();

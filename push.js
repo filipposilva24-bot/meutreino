@@ -218,9 +218,6 @@
     if (!cloudUser()) {
       return '<b>Falta entrar na nuvem.</b> O aparelho fica registrado na sua conta para o lembrete chegar com o app fechado.';
     }
-    if (serverConfig && !serverConfig.serverReady) {
-      return '<b>Falta ativar no servidor.</b> A tela já está pronta; o envio liga quando a configuração do servidor for concluída.';
-    }
     if (Notification.permission === 'granted' && localStorage.getItem('push_token_' + deviceId())) {
       return '<b>Ativado neste aparelho.</b> O lembrete chega mesmo com o app fechado.';
     }
@@ -241,6 +238,9 @@
       '<hr style="border:0;border-top:1px solid var(--border-card);margin:16px 0;">' +
       '<div style="font-weight:800;margin-bottom:6px;">🔔 Notificações e lembrete de treino</div>' +
       '<div class="question-sub" style="margin-bottom:10px;">' + statusHtml() +
+      ((serverConfig && !serverConfig.serverReady)
+        ? '<br><b>Falta ativar no servidor.</b> Botão e horário já salvam; o envio liga quando a configuração do servidor for concluída.'
+        : '') +
       (isIos() ? '<br>No iPhone, push com o app fechado só funciona com o MeuTreino na Tela de Início.' : '') + '</div>' +
       (active
         ? '<button class="btn-primary" ' + (busy ? 'disabled' : '') + ' onclick="window.__meutreinoPushTest()">ENVIAR TESTE PARA ESTE APARELHO</button>' +
@@ -269,7 +269,9 @@
     fetchServerConfig().then(function () { render(); refreshSilently(); });
     // A conta da nuvem pode entrar depois; re-renderiza ao abrir o perfil.
     var badge = document.querySelector('[onclick*="handleBadgeClick"]');
-    if (badge) badge.addEventListener('click', function () { setTimeout(function () { render(); refreshSilently(); }, 50); });
+    if (badge) badge.addEventListener('click', function () {
+      setTimeout(function () { fetchServerConfig().then(render); refreshSilently(); }, 50);
+    });
     if (supported()) {
       messaging().then(function (msg) {
         msg.onMessage(function (payload) {

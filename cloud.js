@@ -50,11 +50,16 @@
     return out;
   }
   function clearLocalAccountData(email) {
+    /* Privacidade no aparelho compartilhado: sair apaga TODOS os dados do
+       app neste aparelho (conta, convidado migrado, historico, metas
+       anteriores, cargas sugeridas, dieta, medidas, alunos), para o
+       convidado comecar limpo. Ficam so tema e o id anonimo do aparelho
+       de push. Os dados da conta seguem na nuvem e voltam ao entrar. */
+    var keep = { app_theme: 1, push_device_id: 1, cloud_signed_out_notice: 1 };
     var keys = [];
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (!k) continue;
-      if ((email && k.indexOf(email) >= 0) || k.indexOf('custom_name_') === 0 || k.indexOf('tag_') === 0 || k.indexOf('cloud_sync_') === 0 || k === 'saas_user') keys.push(k);
+      if (k && !keep[k]) keys.push(k);
     }
     keys.forEach(function (k) { localStorage.removeItem(k); });
   }
@@ -193,7 +198,7 @@
     lastPushed = '';
     var done = function () {
       clearLocalAccountData(email);
-      try { sessionStorage.setItem('cloud_signed_out_notice', '1'); } catch (e) {}
+      try { localStorage.setItem('cloud_signed_out_notice', String(Date.now())); } catch (e) {}
       location.reload();
     };
     removeThisDevicePush().then(function () { return push(uid); }).then(function () { return auth.signOut(); }).then(done).catch(function () {
@@ -337,9 +342,21 @@
   function start() {
     makePill(); fixTexts(); hookApp();
     try {
-      if (sessionStorage.getItem('cloud_signed_out_notice') === '1') {
-        sessionStorage.removeItem('cloud_signed_out_notice');
-        setTimeout(function () { cloudToast('Você saiu da conta. Dados sincronizados na nuvem e cópia local apagada deste aparelho.'); }, 400);
+      var noticeAt = parseInt(localStorage.getItem('cloud_signed_out_notice') || '0', 10);
+      if (noticeAt && Date.now() - noticeAt < 10 * 60 * 1000) {
+        localStorage.removeItem('cloud_signed_out_notice');
+        /* Div propria, z-index maximo e duracao longa: sobrevive ao reload
+           e nao depende do toast do app nem da tela de entrada. */
+        setTimeout(function () {
+          var el = document.createElement('div');
+          el.setAttribute('role', 'status');
+          el.textContent = 'Você saiu da conta. Dados sincronizados na nuvem e cópia local apagada deste aparelho.';
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:2147483647;max-width:calc(100% - 32px);width:440px;background:rgba(16,185,129,.98);color:#fff;padding:16px;border-radius:14px;font-weight:800;font-size:.92rem;font-family:sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)';
+          document.body.appendChild(el);
+          setTimeout(function () { el.remove(); }, 9000);
+        }, 600);
+      } else if (noticeAt) {
+        localStorage.removeItem('cloud_signed_out_notice');
       }
     } catch (e) {}
     loadScript(SDK + 'firebase-app-compat.js')
