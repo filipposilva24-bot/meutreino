@@ -97,6 +97,7 @@
       var sameDevice = localStorage.getItem('cloud_sync_uid') === user.uid;
       var cloudNewer = !sameDevice || (cloud.updatedAt || 0) > localUpdated;
       var merged = cloudNewer ? Object.assign({}, local, cloudData) : Object.assign({}, cloudData, local);
+      Object.keys(merged).forEach(function (k) { if (k.indexOf('convidado@diario.com') >= 0) { var t = k.split('convidado@diario.com').join(user.email); if (!(t in merged)) merged[t] = merged[k]; } });
       var changedLocal = applyData(merged);
       setLocalUser(user, name);
       lastPushed = '';
