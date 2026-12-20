@@ -826,6 +826,7 @@
                 <button onclick="closeProfileModal()" style="background:none; border:none; color:var(--text-sub); font-size:1.2rem; cursor:pointer; font-weight:800;">✕</button>
             </div>
             <div class="question-sub" id="profileInfo" style="margin-bottom:16px;"></div>
+            <div id="pushSettings"></div>
             <button class="btn-primary" onclick="closeProfileModal(); if(window.__meutreinoOpenCloud) window.__meutreinoOpenCloud(); else showToast('Nuvem carregando ou offline. Tente de novo em instantes.', true);">☁️ CONTA NA NUVEM</button>
             <button class="btn-primary btn-secondary" onclick="closeProfileModal(); resetWorkoutPlan();">🔄 REFAZER PERGUNTAS / NOVA FICHA</button>
             <button class="btn-primary btn-secondary" style="color:#fca5a5;" onclick="closeProfileModal(); logoutLocal();">SAIR DESTE APARELHO</button>
@@ -857,36 +858,6 @@
             Medidas
         </button>
     </nav>
-
-    <!-- FIREBASE -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging.js";
-
-        const firebaseConfig = {
-            apiKey: ["AIzaSy", "A_oYOr2t7", "LoRqOKu", "PLuQxWfd_4lDi3Jec"].join(""),
-            authDomain: "diario-natural-push.firebaseapp.com",
-            projectId: "diario-natural-push",
-            storageBucket: "diario-natural-push.firebasestorage.app",
-            messagingSenderId: "629001525446",
-            appId: "1:629001525446:web:24fe67c300957c36979fc7",
-            measurementId: "G-7MDYWKZLYT"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const messaging = getMessaging(app);
-
-        window.requestPushPermission = async function() {
-            try {
-                const permission = await Notification.requestPermission();
-                if (permission === 'granted') {
-                    alert("🔔 Notificações permitidas com sucesso!");
-                }
-            } catch (err) {
-                console.error("Erro ao solicitar push:", err);
-            }
-        }
-    </script>
 
     <script>
         let currentUser = JSON.parse(localStorage.getItem('saas_user')) || null;
@@ -2721,5 +2692,6 @@
         window.onload = () => { if (currentUser) startFlowAfterAuth(); };
     </script>
 <script src="/cloud.js" defer></script>
+<script src="/push.js" defer></script>
 </body>
 </html>

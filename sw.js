@@ -16,26 +16,40 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Ouve as mensagens em background do Firebase
+// Push com o app fechado (lembrete de treino e teste)
 messaging.onBackgroundMessage((payload) => {
-  console.log('[sw.js] Mensagem em background recebida: ', payload);
-  const notificationTitle = payload.notification.title || '⏰ Descanso Finalizado!';
-  const notificationOptions = {
-    body: payload.notification.body || 'Hora de voltar para o treino!',
-    icon: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="%233b82f6"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>'
-  };
+  const n = (payload && payload.notification) || {};
+  const data = (payload && payload.data) || {};
+  self.registration.showNotification(n.title || 'MeuTreino', {
+    body: n.body || 'Hora de voltar para o treino!',
+    icon: '/icon.svg',
+    badge: '/icon.svg',
+    data: { url: data.url || '/' }
+  });
+});
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      return clients.openWindow(url);
+    })
+  );
 });
 
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v5';
+const CACHE_NAME = 'diario-natural-v6';
 const assetsToCache = [
   './',
   './index.html',
   './cloud.js',
+  './push.js',
   './manifest.json',
   './icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'

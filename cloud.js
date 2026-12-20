@@ -24,7 +24,15 @@
     });
   }
   function excluded(key) {
-    return key.indexOf('firebase:') === 0 || key.indexOf('cloud_sync_') === 0 || key === 'saas_user';
+    return key.indexOf('firebase:') === 0 || key.indexOf('cloud_sync_') === 0 || key === 'saas_user' ||
+      key.indexOf('push_device_') === 0 || key.indexOf('push_token_') === 0;
+  }
+  function pushDevicesRef(uid) { return db.collection('users').doc(uid).collection('pushDevices'); }
+  function removeThisDevicePush() {
+    if (!auth || !auth.currentUser || !db) return Promise.resolve();
+    var deviceId = localStorage.getItem('push_device_id') || '';
+    if (!deviceId) return Promise.resolve();
+    return pushDevicesRef(auth.currentUser.uid).doc(deviceId).delete().catch(function () {});
   }
   function belongsToAccount(key, email) {
     if (!email) return true;
@@ -175,7 +183,7 @@
     var email = (auth.currentUser || {}).email || '';
     var uid = currentUid;
     lastPushed = '';
-    push(uid).then(function () { return auth.signOut(); }).then(function () {
+    removeThisDevicePush().then(function () { return push(uid); }).then(function () { return auth.signOut(); }).then(function () {
       clearLocalAccountData(email);
       location.reload();
     }).catch(function () {
@@ -186,7 +194,13 @@
     var user = auth.currentUser;
     if (!user) return;
     var email = user.email || '';
-    docRef(user.uid).delete().catch(function () {}).then(function () {
+    pushDevicesRef(user.uid).get().then(function (snap) {
+      var dels = [];
+      snap.forEach(function (d) { dels.push(d.ref.delete().catch(function () {})); });
+      return Promise.all(dels);
+    }).catch(function () {}).then(function () {
+      return docRef(user.uid).delete().catch(function () {});
+    }).then(function () {
       return user.delete();
     }).then(function () {
       clearLocalAccountData(email);
@@ -280,6 +294,20 @@
     window.__meutreinoOpenCloud = function () {
       if (currentUid && auth && auth.currentUser) openAccountMenu();
       else openModal();
+    };
+    /* Ponte do push (push.js): aparelho registrado em users/{uid}/pushDevices */
+    window.__meutreinoCloudUser = function () {
+      if (!auth || !auth.currentUser) return null;
+      var user = auth.currentUser;
+      return { uid: user.uid, email: user.email, getIdToken: function () { return user.getIdToken(); } };
+    };
+    window.__meutreinoSavePushDevice = function (deviceId, data) {
+      if (!auth || !auth.currentUser || !db) return Promise.reject(new Error('sem_login'));
+      return pushDevicesRef(auth.currentUser.uid).doc(deviceId).set(data, { merge: true });
+    };
+    window.__meutreinoDeletePushDevice = function (deviceId) {
+      if (!auth || !auth.currentUser || !db) return Promise.resolve();
+      return pushDevicesRef(auth.currentUser.uid).doc(deviceId).delete();
     };
   }
   function start() {
