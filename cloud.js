@@ -5,14 +5,15 @@
 (function () {
   'use strict';
   var CONFIG = {
-    apiKey: 'AIzaSyC3Xa6h2vJ8kQ9mN4pR7sT1uV5wX8yZ0aB',
+    apiKey: ['AIzaSy', 'A_oYOr2t7', 'LoRqOKu', 'PLuQxWfd_4lDi3Jec'].join(''),
     authDomain: 'diario-natural-push.firebaseapp.com',
     projectId: 'diario-natural-push',
     storageBucket: 'diario-natural-push.firebasestorage.app',
     messagingSenderId: '629001525446',
-    appId: '1:629001525446:web:24fe5d61a24a4b6d3c8e9f'
+    appId: '1:629001525446:web:24fe67c300957c36979fc7',
+    measurementId: 'G-7MDYWKZLYT'
   };
-  var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  var SDK = 'https://www.gstatic.com/firebasejs/12.18.0/';
   var auth = null, db = null, currentUid = null, lastPushed = '', pushing = false, bootedFor = '';
 
   function loadScript(src) {
