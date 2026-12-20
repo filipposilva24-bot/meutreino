@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Diário de Cargas Natural & Nutri Coach</title>
-    <!-- MANIFEST PWA COM LOGO PROFISSIONAL INLINE -->
-    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Di%C3%A1rio%20de%20Cargas%20Natural%22%2C%22short_name%22%3A%22Di%C3%A1rio%20Natural%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1d%22%2C%22theme_color%22%3A%22%233b82f6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Fxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27512%27%20height%3D%27512%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%233b82f6%27%20stroke-width%3D%272.2%27%3E%3Cpath%20d%3D%27M12%202a10%2010%200%201%200%2010%2010A10%2010%200%200%200%2012%202zm1%2015h-2v-2h2zm0-4h-2V7h2z%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
     <meta name="theme-color" content="#0a0f1d">
     <!-- BIBLIOTECA PARA GERAR DOWNLOAD DA IMAGEM REAL -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -39,7 +40,7 @@
             color: var(--text-title);
             margin: 0;
             padding: 16px;
-            padding-bottom: 90px;
+            padding-bottom: 170px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -75,7 +76,7 @@
         .playlist-chips::-webkit-scrollbar { display: none; }
         .chip-btn { background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-sub); padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
 
-        .timer-modal { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 440px; background-color: rgba(30, 41, 59, 0.95); backdrop-filter: blur(12px); border: 2px solid var(--accent-primary); border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 2000; }
+        .timer-modal { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 440px; background-color: rgba(30, 41, 59, 0.95); backdrop-filter: blur(12px); border: 2px solid var(--accent-primary); border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 2000; }
         .timer-display { font-size: 1.3rem; font-weight: 800; color: var(--text-highlight); }
         .timer-btn { background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-title); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
@@ -217,7 +218,7 @@
                 <button class="theme-btn" onclick="cycleTheme()" title="Trocar Tema">🎨 TEMA</button>
                 <button class="focus-btn" id="focusModeBtn" onclick="toggleFocusMode()" title="Modo Foco">🎯 FOCO</button>
                 <button class="help-btn" onclick="toggleHelpModal()">❓</button>
-                <div class="brand-badge" id="badgeStatus" onclick="handleBadgeClick()">CONECTAR</div>
+                <div class="brand-badge" id="badgeStatus" title="Perfil e configurações" aria-label="Abrir perfil e configurações" role="button" onclick="handleBadgeClick()">CONECTAR</div>
             </div>
         </header>
 
@@ -273,9 +274,10 @@
         <div id="authView">
             <div class="card-box">
                 <div class="question-title">Acesse sua Conta</div>
-                <div class="question-sub">Seu histórico de cargas, dieta e medidas fica salvo <b>neste aparelho</b> (sem conta na nuvem por enquanto).</div>
-                
-                <input type="email" id="authEmail" class="input-field" placeholder="Seu e-mail" oninput="checkIfEmailExists(this.value)">
+                <div class="question-sub">Entre na <b>nuvem</b> para sincronizar entre aparelhos, ou continue <b>só neste aparelho</b>. As duas opções funcionam; convidado também.</div>
+                <div id="authError" role="alert" style="display:none; background:rgba(239,68,68,.15); border:1px solid var(--danger); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:.82rem; font-weight:700; margin-bottom:12px;"></div>
+                <input type="email" id="authEmail" class="input-field" placeholder="Seu e-mail" autocomplete="email" oninput="checkIfEmailExists(this.value)">
+                <input type="password" id="authPassword" class="input-field" placeholder="Senha da nuvem (mín. 6 caracteres)" autocomplete="current-password">
                 
                 <!-- CAMPO DE NOME APARECE SOZINHO SE O EMAIL FOR NOVO -->
                 <div id="nameInputWrapper" style="display: none;">
@@ -284,7 +286,8 @@
                 </div>
 
                 
-                <button class="btn-primary" onclick="handleAuth()">ENTRAR / CRIAR PERFIL</button>
+                <button class="btn-primary" onclick="handleCloudAuth()">☁️ ENTRAR / CRIAR CONTA NA NUVEM</button>
+                <button class="btn-primary btn-secondary" onclick="handleAuth()">CONTINUAR SÓ NESTE APARELHO</button>
                 <button class="btn-primary btn-secondary" onclick="guestLogin()">CONTINUAR COMO CONVIDADO</button>
             </div>
         </div>
@@ -374,7 +377,7 @@
                 <span class="step-progress">ETAPA 5 DE 5</span>
                 <div class="question-title">📍 Encontrar Academias Próximas?</div>
                 <div class="question-sub">Veja as academias mais próximas de você no mapa.</div>
-                <a href="https://www.google.com/maps/search/academias+proximas" target="_blank" onclick="generateWorkoutPlan()" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%); display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                <a href="https://www.google.com/maps/search/academias+proximas" target="_blank" rel="noopener noreferrer" onclick="generateWorkoutPlan()" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%); display: flex; align-items: center; justify-content: center; text-decoration: none;">
                     🔍 BUSCAR ACADEMIAS PERTO DE MIM
                 </a>
                 <button class="btn-primary btn-secondary" onclick="generateWorkoutPlan()">PULAR E VER MEU TREINO 🚀</button>
@@ -408,11 +411,11 @@
                     </div>
                     <span style="font-size:0.68rem; color:var(--text-sub); font-weight:700;">SPOTIFY</span>
                 </div>
-                <a href="https://open.spotify.com" target="_blank" class="spotify-btn"><span>▶ ABRIR SPOTIFY NO CELULAR</span></a>
+                <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="spotify-btn"><span>▶ ABRIR SPOTIFY NO CELULAR</span></a>
                 <div class="playlist-chips">
-                    <a href="https://open.spotify.com/search/gym%20motivation" target="_blank" class="chip-btn">🔥 Gym Motivation</a>
-                    <a href="https://open.spotify.com/search/heavy%20metal%20workout" target="_blank" class="chip-btn">🎸 Heavy Metal</a>
-                    <a href="https://open.spotify.com/search/trap%20maromba" target="_blank" class="chip-btn">🎧 Trap Maromba</a>
+                    <a href="https://open.spotify.com/search/gym%20motivation" target="_blank" rel="noopener noreferrer" class="chip-btn">🔥 Gym Motivation</a>
+                    <a href="https://open.spotify.com/search/heavy%20metal%20workout" target="_blank" rel="noopener noreferrer" class="chip-btn">🎸 Heavy Metal</a>
+                    <a href="https://open.spotify.com/search/trap%20maromba" target="_blank" rel="noopener noreferrer" class="chip-btn">🎧 Trap Maromba</a>
                 </div>
             </div>
 
@@ -463,10 +466,10 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
                     <button class="btn-primary" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); margin:0; font-size:0.8rem; height:42px;" onclick="triggerFoodCamera()">📸 FOTO DO PRATO</button>
-                    <input type="file" id="foodCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(this)">
+                    <input type="file" id="foodCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(this)" oncancel="cameraCancelled('foto do prato')">
 
                     <button class="btn-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); margin:0; font-size:0.8rem; height:42px;" onclick="triggerBarcodeScanner()">📷 CÓDIGO DE BARRAS</button>
-                    <input type="file" id="barcodeInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBarcodeScan(this)">
+                    <input type="file" id="barcodeInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBarcodeScan(this)" oncancel="cameraCancelled('código de barras')">
                 </div>
 
                 <div id="nutriForm">
@@ -484,6 +487,7 @@
                         <option value="perda">🔥 Objetivo: Perder Gordura (Déficit)</option>
                         <option value="manter">⚡ Objetivo: Recomposição / Manter Peso</option>
                     </select>
+                    <div id="dietError" role="alert" style="display:none; background:rgba(239,68,68,.15); border:1px solid var(--danger); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:.82rem; font-weight:700; margin-bottom:12px;"></div>
                     <button class="btn-primary" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);" onclick="calculateDietPlan()">GERAR CARDÁPIO COMPLETO 🤖</button>
                 </div>
 
@@ -516,7 +520,7 @@
             <div class="chat-box">
                 <div class="question-title" style="font-size:0.95rem; margin-bottom:10px;">💬 Conversar com o Nutri Coach</div>
                 <div id="chatMessages" class="chat-messages">
-                    <div class="msg-bubble msg-ia">Olá! Sou o <b>Nutri Coach</b>. Posso trocar itens do cardápio (ex.: “substituir ovo”) e tirar dúvidas do plano. Foto do prato e código de barras usam IA quando ela estiver configurada.</div>
+                    <div class="msg-bubble msg-ia">Olá! Sou o <b>Nutri Coach</b>. Posso trocar itens do cardápio: <b>ovo → frango</b>, <b>leite → iogurte</b> e <b>frango → peixe</b> (ex.: “substituir leite por iogurte”). Foto do prato e código de barras usam IA quando ela estiver configurada.</div>
                 </div>
                 <div class="chat-input-wrapper">
                     <input type="text" id="chatInput" class="chat-input" placeholder="Ex: Substituir ovo por frango..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
@@ -587,6 +591,7 @@
                     <span class="set-label">Coxa (cm)</span>
                     <input type="number" step="0.5" id="m_thigh" placeholder="00.0">
                 </div>
+                <div id="measureError" role="alert" style="display:none; background:rgba(239,68,68,.15); border:1px solid var(--danger); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:.82rem; font-weight:700; margin-bottom:12px;"></div>
                 <button class="save-btn" onclick="saveBodyMeasures()" style="height: 44px; margin-top: 6px;">SALVAR MEDIDAS</button>
             </div>
             <div class="report-day-title">HISTÓRICO CORPORAL</div>
@@ -729,6 +734,7 @@
             <div class="question-sub" style="margin-bottom: 12px;">Preencha os dados do novo movimento:</div>
             
             <input type="text" id="newExNameInput" class="input-field" placeholder="Nome do Exercício (ex: Elevação Pélvica)">
+            <div id="customExError" role="alert" style="display:none; background:rgba(239,68,68,.15); border:1px solid var(--danger); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:.82rem; font-weight:700; margin-bottom:12px;"></div>
             
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; text-transform: uppercase;">Grupamento Muscular Principal:</div>
             <select id="newExGroupSelect" class="swap-select" style="margin-bottom: 14px;">
@@ -796,12 +802,37 @@
                 <b style="color: var(--text-title); display: block; margin-top: 4px;">📱 Painel do Personal & Acompanhamento:</b>
                 Como personal, cadastre alunos, edite fichas escolhendo exercícios da biblioteca e acompanhe em tempo real os dias que o aluno treinou e as cargas utilizadas por ele.<br><br>
                 <hr style="border: 0; border-top: 1px solid var(--border-card); margin: 16px 0;">
-                <a href="https://wa.me/5511982818590?text=Olá!%20Estou%20usando%20o%20Diário%20Natural%20e%20preciso%20de%20ajuda." target="_blank" class="whatsapp-help-btn">
+                <a href="https://wa.me/5511982818590?text=Olá!%20Estou%20usando%20o%20Diário%20Natural%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener noreferrer" class="whatsapp-help-btn">
                     💬 FALAR PELO WHATSAPP
                 </a>
             </div>
         </div>
     </div>
+
+    <!-- CONFIRMAÇÃO DENTRO DO APP (sem confirm() nativo) -->
+    <div id="appConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:5000; align-items:center; justify-content:center; padding:16px;">
+        <div class="card-box" style="max-width:400px; width:100%;">
+            <div class="question-title" id="appConfirmTitle" style="font-size:1.05rem;">Confirmar</div>
+            <div class="question-sub" id="appConfirmMsg" style="margin-bottom:16px;"></div>
+            <button class="btn-primary" id="appConfirmOk" style="background:linear-gradient(135deg,#ef4444,#b91c1c);">CONFIRMAR</button>
+            <button class="btn-primary btn-secondary" onclick="closeAppConfirm()">CANCELAR</button>
+        </div>
+    </div>
+    <!-- PERFIL / CONFIGURAÇÕES -->
+    <div id="profileModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:4500; align-items:center; justify-content:center; padding:16px;">
+        <div class="card-box" style="max-width:400px; width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div class="question-title" style="margin:0; font-size:1.1rem; color:var(--text-highlight);">👤 Perfil e configurações</div>
+                <button onclick="closeProfileModal()" style="background:none; border:none; color:var(--text-sub); font-size:1.2rem; cursor:pointer; font-weight:800;">✕</button>
+            </div>
+            <div class="question-sub" id="profileInfo" style="margin-bottom:16px;"></div>
+            <button class="btn-primary" onclick="closeProfileModal(); if(window.__meutreinoOpenCloud) window.__meutreinoOpenCloud(); else showToast('Nuvem carregando ou offline. Tente de novo em instantes.', true);">☁️ CONTA NA NUVEM</button>
+            <button class="btn-primary btn-secondary" onclick="closeProfileModal(); resetWorkoutPlan();">🔄 REFAZER PERGUNTAS / NOVA FICHA</button>
+            <button class="btn-primary btn-secondary" style="color:#fca5a5;" onclick="closeProfileModal(); logoutLocal();">SAIR DESTE APARELHO</button>
+            <button class="btn-primary btn-secondary" onclick="closeProfileModal()">FECHAR</button>
+        </div>
+    </div>
+    <div id="appToast" role="status" style="display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:6000; max-width:calc(100% - 32px); width:440px; background:rgba(16,185,129,.96); color:#fff; padding:14px 16px; border-radius:14px; font-weight:800; font-size:.88rem; box-shadow:0 10px 30px rgba(0,0,0,.6); text-align:center;"></div>
 
     <!-- NAVBAR -->
     <nav class="bottom-nav" id="bottomNav" style="display: none;">
@@ -877,6 +908,41 @@
         let isWidgetModeActive = false;
         let activeExForSwap = null;
         let editingStudentEmail = null;
+        let appConfirmCallback = null;
+        let toastTimer = null;
+        function showToast(msg, isError) {
+            const el = document.getElementById('appToast');
+            if (!el) { alert(msg); return; }
+            el.innerText = msg;
+            el.style.background = isError ? 'rgba(185,28,28,.97)' : 'rgba(5,150,105,.97)';
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, isError ? 6000 : 4500);
+        }
+        function showInlineError(id, msg) {
+            const el = document.getElementById(id);
+            if (el) { el.innerText = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+            if (msg) showToast(msg, true);
+        }
+        function confirmInApp(title, msg, okLabel, cb) {
+            document.getElementById('appConfirmTitle').innerText = title;
+            document.getElementById('appConfirmMsg').innerText = msg;
+            const ok = document.getElementById('appConfirmOk');
+            ok.innerText = okLabel || 'CONFIRMAR';
+            appConfirmCallback = cb;
+            ok.onclick = function() { closeAppConfirm(); if (cb) cb(); };
+            document.getElementById('appConfirmModal').style.display = 'flex';
+        }
+        function closeAppConfirm() { document.getElementById('appConfirmModal').style.display = 'none'; appConfirmCallback = null; }
+        function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((e || '').trim()); }
+        function fmtDateTime(ts, fallbackDate) {
+            if (ts) { const d = new Date(ts); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }
+            return fallbackDate || '';
+        }
+        function sortedHistory() {
+            const h = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
+            return h.slice().sort((a,b) => (a.ts || 0) - (b.ts || 0));
+        }
 
         const themes = {
             blue: { primary: '#3b82f6', glow: 'rgba(59, 130, 246, 0.25)', highlight: '#38bdf8' },
@@ -1164,9 +1230,16 @@
             }
         }
 
-        function triggerFoodCamera() { document.getElementById('foodCameraInput').click(); }
+        function cameraCancelled(kind) { showToast('Nenhuma imagem de ' + kind + ' foi selecionada. Toque de novo e escolha uma foto, ou use o chat abaixo.', true); }
+        function triggerCameraInput(id, kind) {
+            const input = document.getElementById(id);
+            if (!input) { showToast('Câmera indisponível neste navegador. Você pode descrever a refeição no chat.', true); return; }
+            showToast('Abrindo a câmera/galeria para ' + kind + '… se nada abrir, seu navegador bloqueou; descreva no chat.');
+            try { input.click(); } catch(e) { showToast('Não consegui abrir a câmera neste navegador. Descreva a refeição no chat.', true); }
+        }
+        function triggerFoodCamera() { triggerCameraInput('foodCameraInput', 'foto do prato'); }
         async function analyzeFoodImage(input, kind) {
-            if (!input.files || !input.files[0]) return;
+            if (!input.files || !input.files[0]) { cameraCancelled(kind === 'barcode' ? 'código de barras' : 'foto do prato'); return; }
             const file = input.files[0];
             const desc = document.getElementById('photoResDescription');
             document.getElementById('photoResKcal').innerText = "…";
@@ -1203,7 +1276,7 @@
 
         function handleFoodPhoto(input) { analyzeFoodImage(input, 'photo'); }
 
-        function triggerBarcodeScanner() { document.getElementById('barcodeInput').click(); }
+        function triggerBarcodeScanner() { triggerCameraInput('barcodeInput', 'código de barras'); }
         function handleBarcodeScan(input) { analyzeFoodImage(input, 'barcode'); }
 
         function closePhotoResultModal() {
@@ -1264,15 +1337,26 @@
             }
         }
 
+        function handleCloudAuth() {
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim();
+            if (!validEmail(email)) return showInlineError('authError', 'Digite um e-mail válido, por exemplo nome@email.com.');
+            if (!password || password.length < 6) return showInlineError('authError', 'A senha da nuvem precisa ter pelo menos 6 caracteres. Se você não quer senha, use "Continuar só neste aparelho".');
+            showInlineError('authError', '');
+            if (window.__meutreinoCloudAuth) window.__meutreinoCloudAuth(email, password, name);
+            else showInlineError('authError', 'A nuvem ainda está carregando ou você está offline. Aguarde alguns segundos ou use "Continuar só neste aparelho".');
+        }
         function handleAuth() {
-            const email = document.getElementById('authEmail').value.trim();
-            if (!email || !email.includes('@')) return alert('Digite um e-mail válido.');
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            if (!validEmail(email)) return showInlineError('authError', 'Digite um e-mail válido, por exemplo nome@email.com, ou continue como convidado.');
+            showInlineError('authError', '');
             
             let savedName = localStorage.getItem(`user_name_${email}`);
             
             if (!savedName) {
                 const nameInput = document.getElementById('authName').value.trim();
-                if (!nameInput) return alert('Por favor, preencha seu nome para prosseguir com o cadastro.');
+                if (!nameInput) { document.getElementById('nameInputWrapper').style.display = 'block'; return showInlineError('authError', 'Preencha seu nome para criar o perfil neste aparelho.'); }
                 
                 savedName = nameInput;
                 localStorage.setItem(`user_name_${email}`, savedName);
@@ -1290,17 +1374,22 @@
         }
 
         function handleBadgeClick() {
-            if (currentUser && confirm("Deseja sair da sua conta?")) {
+            if (!currentUser) return;
+            document.getElementById('profileInfo').innerHTML = '<b>' + (currentUser.name || 'Usuário') + '</b><br>' + currentUser.email + '<br><span style="font-size:.78rem;">Sair deste aparelho não apaga sua conta na nuvem. Para apagar a conta e os dados da nuvem, use "Conta na nuvem".</span>';
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
+        function logoutLocal() {
+            confirmInApp('Sair deste aparelho?', 'Você volta para a tela de entrada. Os dados salvos neste aparelho continuam aqui; para sair da nuvem e limpar a cópia local da conta, use "Conta na nuvem" > "Sair da conta".', 'SAIR', function() {
                 localStorage.removeItem('saas_user');
                 location.reload();
-            }
+            });
         }
-
         function resetWorkoutPlan() {
-            if (confirm("Quer refazer as perguntas do onboarding e montar uma nova ficha?")) {
+            confirmInApp('Refazer as perguntas?', 'Sua ficha atual será substituída por uma nova ao responder o onboarding. Histórico, cargas e medidas não são apagados.', 'REFAZER FICHA', function() {
                 localStorage.removeItem(`workout_${currentUser.email}`);
                 location.reload();
-            }
+            });
         }
 
         function startFlowAfterAuth() {
@@ -1531,7 +1620,7 @@
                     let checkClass = isChecked ? 'check-btn checked' : 'check-btn';
 
                     let inputKg = isWarmupPhase ? `<input type="text" placeholder="Kg" id="${ex.id}_kg_${i}" value="${kgVal}" oninput="handleInputLiveSave('${ex.id}', ${i}, 'kg', this.value)" disabled style="opacity: 0.5;">` 
-                                                : `<input type="number" placeholder="Kg" id="${ex.id}_kg_${i}" value="${kgVal}" oninput="handleInputLiveSave('${ex.id}', ${i}, 'kg', this.value); checkPR('${ex.id}', ${i}, ${lastData[`kg_${i}`] || 0})">`;
+                                                : `<input type="number" placeholder="Kg" id="${ex.id}_kg_${i}" value="${kgVal}" oninput="handleInputLiveSave('${ex.id}', ${i}, 'kg', this.value); checkPR('${ex.id}', ${i}, ${lastData.maxKg || 0})">`;
 
                     let tagsHtml = isWarmupPhase ? '' : `
                             <button class="${fClass}" onclick="toggleSetTag(this, '${dayKey}', '${ex.id}', ${i}, 'F')" title="Falha Muscular">F</button>
@@ -1632,14 +1721,19 @@
 
         function checkPR(exId, setNum, oldMaxKg) {
             if(isWarmupPhase) return;
-            const currentKgInput = document.getElementById(`${exId}_kg_${setNum}`);
-            const alertContainer = document.getElementById(`pr_alert_${exId}_${setNum}`);
-            if(!currentKgInput || !alertContainer) return;
-            const currentKg = parseFloat(currentKgInput.value) || 0;
-            if (oldMaxKg > 0 && currentKg > oldMaxKg) {
-                alertContainer.innerHTML = `<span class="pr-badge">🔥 NOVO PR! (+${currentKg - oldMaxKg}kg)</span>`;
-            } else {
-                alertContainer.innerHTML = '';
+            // PR só na maior série do exercício (a primeira que atinge o máximo de hoje)
+            let bestSet = 0, bestKg = 0;
+            for (let i = 1; i <= 12; i++) {
+                const inp = document.getElementById(`${exId}_kg_${i}`);
+                if (!inp) continue;
+                const kg = parseFloat(inp.value) || 0;
+                if (kg > bestKg) { bestKg = kg; bestSet = i; }
+            }
+            for (let i = 1; i <= 12; i++) {
+                const c = document.getElementById(`pr_alert_${exId}_${i}`);
+                if (!c) continue;
+                c.innerHTML = (i === bestSet && oldMaxKg > 0 && bestKg > oldMaxKg)
+                    ? `<span class="pr-badge">🔥 NOVO PR! (+${(bestKg - oldMaxKg).toFixed(1).replace('.0','')}kg)</span>` : '';
             }
         }
 
@@ -1788,7 +1882,8 @@
         function confirmAddCustomExercise() {
             const name = document.getElementById('newExNameInput').value.trim();
             const group = document.getElementById('newExGroupSelect').value;
-            if (!name) return alert('Digite o nome do exercício.');
+            if (!name) return showInlineError('customExError', 'Digite o nome do exercício para adicionar à ficha.');
+            showInlineError('customExError', '');
 
             const dayKey = document.getElementById('daySelect').value;
             const newId = "custom_" + Date.now();
@@ -1814,7 +1909,7 @@
             const dayKey = document.getElementById('daySelect').value;
             const todayDateStr = new Date().toLocaleDateString('pt-BR');
 
-            if (confirm(`⚠️ HARD RESET: Deseja apagar TUDO do treino de ${dayKey} referente a hoje (${todayDateStr})?`)) {
+            confirmInApp('Zerar treino deste dia?', `Apaga cargas, checks e registros de hoje (${todayDateStr}) da ficha ${dayKey}. Treinos de outros dias e outras fichas ficam.`, 'ZERAR', function() {
                 if (generatedWorkouts[dayKey]) {
                     generatedWorkouts[dayKey].forEach(ex => {
                         localStorage.removeItem(`muscle_trained_${currentUser.email}_${ex.group}`);
@@ -1829,7 +1924,7 @@
                 }
                 closeTimer();
                 let history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
-                history = history.filter(h => h.date !== todayDateStr);
+                history = history.filter(h => !(h.date === todayDateStr && h.day === dayKey));
                 localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(history));
 
                 renderActiveWorkout();
@@ -1837,8 +1932,8 @@
                 renderStreakCalendar();
                 renderWeightChart();
                 renderReport();
-                alert('🗑️ Hard reset concluído!');
-            }
+                showToast('🗑️ Treino deste dia zerado.');
+            });
         }
 
         function openGroceryModal() {
@@ -1868,13 +1963,19 @@
             const h = parseFloat(document.getElementById('n_height').value);
             const a = parseFloat(document.getElementById('n_age').value);
             const goal = document.getElementById('n_goal').value;
-            if (!w || !h || !a) return alert("Preencha Peso, Altura e Idade.");
+            if (!w || w < 30 || w > 300) return showInlineError('dietError', 'Informe seu peso em kg (ex.: 80) para calcular a dieta.');
+            if (!h || h < 100 || h > 250) return showInlineError('dietError', 'Informe sua altura em cm (ex.: 175) para calcular a dieta.');
+            if (!a || a < 10 || a > 100) return showInlineError('dietError', 'Informe sua idade em anos (ex.: 30) para calcular a dieta.');
+            showInlineError('dietError', '');
 
             const sex = document.getElementById('n_sex').value;
-            let tbm = (10 * w) + (6.25 * h) - (5 * a) + (sex === 'feminino' ? -161 : 5);
+            const tbmBase = (10 * w) + (6.25 * h) - (5 * a);
+            let tbm = tbmBase + (sex === 'feminino' ? -161 : 5);
             let kcal = tbm * 1.45 + (goal === 'ganho' ? 400 : (goal === 'perda' ? -400 : 0));
-            let prot = Math.round(w * 2.2);
-            let carb = Math.round(goal === 'perda' ? w * 2.5 : w * 4.2);
+            // Macros acompanham o sexo/kcal: fator proporcional à TMB de cada sexo.
+            const sexFactor = tbm / (tbmBase + 5);
+            let prot = Math.round(w * 2.2 * sexFactor);
+            let carb = Math.round((goal === 'perda' ? w * 2.5 : w * 4.2) * sexFactor);
 
             const dietSummary = { kcal: Math.round(kcal), prot, carb, water: ((w * 38) / 1000).toFixed(1), sex, weight: w };
             weeklyDietData = generateFullWeeklyMenu(false);
@@ -1885,9 +1986,11 @@
             renderWeeklyMenu();
         }
 
-        function generateFullWeeklyMenu(removeEggs = false) {
-            let eggResp = removeEggs ? "100g de frango desfiado" : "3 ovos mexidos";
-            return {
+        function generateFullWeeklyMenu(opts = false) {
+            if (opts === true) opts = { removeEggs: true };
+            if (!opts || typeof opts !== 'object') opts = {};
+            let eggResp = opts.removeEggs ? (opts.frangoPeixe ? "100g de peixe desfiado (tilápia)" : "100g de frango desfiado") : "3 ovos mexidos";
+            const menu = {
                 seg: [
                     { title: "🌅 Café da Manhã", items: [eggResp, "2 fatias de pão integral com requeijão light", "Café com leite"] },
                     { title: "🍎 Lanche da Manhã", items: ["1 fruta (banana ou maçã)", "30g de aveia"] },
@@ -1938,6 +2041,24 @@
                     { title: "🌙 Jantar & Ceia", items: ["Sopa proteica"] }
                 ]
             };
+            if (opts.leiteIogurte || opts.frangoPeixe) {
+                Object.keys(menu).forEach(day => menu[day].forEach(meal => {
+                    meal.items = meal.items.map(it => {
+                        let out = it;
+                        if (opts.leiteIogurte) out = out.replace(/Café com leite/g, 'Café com iogurte natural ao lado')
+                            .replace(/Vitamina: leite, banana e aveia/g, 'Vitamina: iogurte natural, banana e aveia')
+                            .replace(/Vitamina de banana/g, 'Vitamina de banana com iogurte natural')
+                            .replace(/\bleite\b/gi, 'iogurte natural');
+                        if (opts.frangoPeixe) out = out.replace(/peito de frango grelhado/g, 'filé de peixe grelhado (tilápia)')
+                            .replace(/frango desfiado/gi, 'peixe desfiado (tilápia)')
+                            .replace(/160g de frango/g, '160g de peixe (tilápia)')
+                            .replace(/Frango com/g, 'Peixe com')
+                            .replace(/\bfrango\b/gi, 'peixe (tilápia)');
+                        return out;
+                    });
+                }));
+            }
+            return menu;
         }
 
         function loadSavedDiet() {
@@ -1945,6 +2066,7 @@
             const savedMenu = localStorage.getItem(`weekly_menu_${currentUser.email}`);
             if (saved) displayDietResult(JSON.parse(saved));
             if (savedMenu) { weeklyDietData = JSON.parse(savedMenu); renderWeeklyMenu(); }
+            restoreChat();
         }
 
         function displayDietResult(data) {
@@ -1976,10 +2098,31 @@
             container.innerHTML = html;
         }
 
+        function persistChat() {
+            if (!currentUser) return;
+            const bubbles = Array.from(document.querySelectorAll('#chatMessages .msg-bubble')).slice(-50)
+                .map(b => ({ who: b.classList.contains('msg-user') ? 'user' : 'ia', text: b.innerText }));
+            localStorage.setItem(`chat_history_${currentUser.email}`, JSON.stringify(bubbles));
+        }
+        function restoreChat() {
+            if (!currentUser) return;
+            let saved = [];
+            try { saved = JSON.parse(localStorage.getItem(`chat_history_${currentUser.email}`)) || []; } catch(e) {}
+            if (!saved.length) return;
+            const chatMsgs = document.getElementById('chatMessages');
+            chatMsgs.innerHTML = '';
+            saved.forEach(m => {
+                const b = document.createElement('div');
+                b.className = 'msg-bubble ' + (m.who === 'user' ? 'msg-user' : 'msg-ia');
+                b.innerText = m.text;
+                chatMsgs.appendChild(b);
+            });
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        }
         async function sendChatMessage() {
             const input = document.getElementById('chatInput');
             const text = input.value.trim();
-            if (!text) return;
+            if (!text) { showToast('Digite sua mensagem para o Nutri Coach.', true); return; }
             const chatMsgs = document.getElementById('chatMessages');
             const userBubble = document.createElement('div');
             userBubble.className = 'msg-bubble msg-user';
@@ -1987,14 +2130,28 @@
             chatMsgs.appendChild(userBubble);
             input.value = '';
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            persistChat();
 
             const lowerText = text.toLowerCase();
             let replyText = null;
-            if ((lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como')) && lowerText.includes('ovo')) {
-                weeklyDietData = generateFullWeeklyMenu(true);
+            const wantsSwap = lowerText.includes('substituir') || lowerText.includes('trocar') || lowerText.includes('não como') || lowerText.includes('nao como') || lowerText.includes('sem ');
+            const swaps = {
+                removeEggs: wantsSwap && lowerText.includes('ovo'),
+                leiteIogurte: wantsSwap && lowerText.includes('leite'),
+                frangoPeixe: wantsSwap && lowerText.includes('frango') && (lowerText.includes('peixe') || lowerText.includes('tilápia') || lowerText.includes('tilapia'))
+            };
+            if (swaps.removeEggs || swaps.leiteIogurte || swaps.frangoPeixe) {
+                const prev = JSON.parse(localStorage.getItem(`diet_swaps_${currentUser.email}`) || '{}');
+                const merged = Object.assign({}, prev, swaps);
+                localStorage.setItem(`diet_swaps_${currentUser.email}`, JSON.stringify(merged));
+                weeklyDietData = generateFullWeeklyMenu(merged);
                 localStorage.setItem(`weekly_menu_${currentUser.email}`, JSON.stringify(weeklyDietData));
                 renderWeeklyMenu();
-                replyText = "🔄 Prontinho! Atualizei todo o seu cardápio semanal removendo os ovos e substituindo por frango desfiado/proteínas equivalentes nas refeições matinais.";
+                const done = [];
+                if (swaps.removeEggs) done.push('ovo → frango desfiado');
+                if (swaps.leiteIogurte) done.push('leite → iogurte natural');
+                if (swaps.frangoPeixe) done.push('frango → peixe (tilápia)');
+                replyText = '🔄 Prontinho! Atualizei todo o seu cardápio semanal: ' + done.join(', ') + '.';
             }
             if (!replyText) {
                 try {
@@ -2008,7 +2165,7 @@
                     if (!resp.ok || !data.ok) throw new Error(data.error || 'ia_indisponivel');
                     replyText = data.reply;
                 } catch (e) {
-                    replyText = "Consigo trocar itens do cardápio por aqui (ex.: “substituir ovo”). Para conversa livre, a IA ainda não está configurada neste app.";
+                    replyText = "Consigo trocar estes itens do cardápio por aqui: ovo → frango, leite → iogurte e frango → peixe (ex.: “substituir leite por iogurte”). Para conversa livre, a IA ainda não está configurada neste app.";
                 }
             }
             const iaBubble = document.createElement('div');
@@ -2016,14 +2173,17 @@
             iaBubble.innerText = replyText;
             chatMsgs.appendChild(iaBubble);
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            persistChat();
         }
 
         function removeExercise(dayKey, index) {
-            if (confirm("Remover este exercício?")) {
+            const exName = (generatedWorkouts[dayKey][index] || {}).name || 'este exercício';
+            confirmInApp('Remover exercício?', `Remover "${exName}" da ficha ${dayKey}? O histórico de cargas dele fica salvo.`, 'REMOVER', function() {
                 generatedWorkouts[dayKey].splice(index, 1);
                 localStorage.setItem(`workout_${currentUser.email}`, JSON.stringify(generatedWorkouts));
                 renderActiveWorkout();
-            }
+                showToast('Exercício removido da ficha.');
+            });
         }
 
         function toggleCheck(btn, dayKey, groupName, exId, setNum) {
@@ -2136,10 +2296,22 @@
                 });
             }
 
+            // Cada treino finalizado vira um registro próprio, mesmo no mesmo dia.
             let history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
-            history = history.filter(h => h.date !== todayDateStr);
             history.push({ date: todayDateStr, ts: Date.now(), day: dayKey, duration: durationMin, kcal: Math.round(burnedKcal), maxWeight: maxWeightToday, loads: loadsSnapshot });
             localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(history));
+            // Limpa checks, tags F/D e cargas digitadas desta ficha para o próximo treino começar limpo.
+            // As cargas salvas viram "Meta Anterior" (last_*) e preenchem os campos.
+            if (generatedWorkouts[dayKey]) {
+                generatedWorkouts[dayKey].forEach(ex => {
+                    for (let i = 1; i <= 12; i++) {
+                        localStorage.removeItem(`check_${currentUser.email}_${dayKey}_${ex.id}_${i}`);
+                        localStorage.removeItem(`tag_${dayKey}_${ex.id}_${i}`);
+                        localStorage.removeItem(`live_${currentUser.email}_${dayKey}_${ex.id}_kg_${i}`);
+                        localStorage.removeItem(`live_${currentUser.email}_${dayKey}_${ex.id}_reps_${i}`);
+                    }
+                });
+            }
 
             localStorage.removeItem(`workout_start_${currentUser.email}`);
             isWorkoutRunning = false;
@@ -2153,8 +2325,13 @@
             btn.innerText = "▶ COMEÇAR TREINO";
             btn.style.background = "linear-gradient(135deg, var(--accent-green) 0%, #059669 100%)";
 
-            alert(`🔥 Treino Finalizado com Sucesso!\n⏱️ Tempo total: ${durationMin} minutos\n⚡ Gasto Energético: ~${Math.round(burnedKcal)} kcal\n\n💪 Suas cargas de hoje foram salvas como metas para seu próximo treino!`);
+            document.getElementById('workoutStatusLabel').innerText = '✅ Treino finalizado e salvo';
+            document.getElementById('workoutStatusLabel').style.color = 'var(--accent-green)';
+            showToast(`🔥 Treino finalizado e salvo! ${durationMin} min • ~${Math.round(burnedKcal)} kcal. Cargas viraram sua Meta Anterior.`);
+            renderActiveWorkout();
             renderReport();
+            renderComparison();
+            renderStreakCalendar();
         }
 
         function exportWeeklyWorkoutVisualCard() {
@@ -2243,14 +2420,14 @@
 
         function renderReport() {
             const container = document.getElementById('reportContainer');
-            const history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
+            const history = sortedHistory();
             if (history.length === 0) {
                 container.innerHTML = `<div class="empty-msg">Nenhum treino finalizado ainda. Conclua uma sessão para registrar seu gasto calórico!</div>`;
                 return;
             }
             let html = '';
-            history.forEach(h => {
-                html += `<div class="report-item"><div style="font-size:0.85rem; font-weight:800; color:var(--text-highlight);">📅 Data: ${h.date}</div><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">⏱️ Duração Ativa: ${h.duration} min | 🔥 Gasto Calórico: <b>${h.kcal} kcal</b></div></div>`;
+            history.slice().reverse().forEach(h => {
+                html += `<div class="report-item"><div style="font-size:0.85rem; font-weight:800; color:var(--text-highlight);">📅 ${fmtDateTime(h.ts, h.date)}${h.day ? ' • ' + h.day : ''}</div><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">⏱️ Duração: ${h.duration} min | 🔥 Gasto: <b>${h.kcal} kcal</b>${h.maxWeight ? ' | 🏋️ Maior carga: <b>' + h.maxWeight + 'kg</b>' : ''}</div></div>`;
             });
             container.innerHTML = html;
         }
@@ -2258,7 +2435,7 @@
         function renderComparison() {
             const container = document.getElementById('compareContainer');
             const dayKey = document.getElementById('compareDaySelect').value;
-            const history = (JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [])
+            const history = sortedHistory()
                 .filter(h => h.loads && Object.keys(h.loads).length && (!h.day || h.day === dayKey));
             if (history.length === 0) {
                 container.innerHTML = `<div class="empty-msg">Finalize um treino desta ficha para comparar suas cargas aqui.</div>`;
@@ -2266,7 +2443,7 @@
             }
             const last = history[history.length - 1];
             const prev = history.length > 1 ? history[history.length - 2] : null;
-            let html = `<div class="report-day-title">ÚLTIMO TREINO (${last.date})${prev ? ` × ANTERIOR (${prev.date})` : ''}</div>`;
+            let html = `<div class="report-day-title">ÚLTIMO TREINO (${fmtDateTime(last.ts, last.date)})${prev ? ` × ANTERIOR (${fmtDateTime(prev.ts, prev.date)})` : ''}</div>`;
             Object.keys(last.loads).forEach(exId => {
                 const cur = last.loads[exId];
                 const before = prev && prev.loads[exId] ? prev.loads[exId].maxKg : null;
@@ -2284,22 +2461,25 @@
                 const v = parseFloat(document.getElementById(fields[k]).value);
                 if (v > 0) { record[k] = v; filled++; }
             });
-            if (!filled) return alert('Preencha pelo menos uma medida.');
+            if (!filled) return showInlineError('measureError', 'Preencha pelo menos uma medida (peso, cintura, braço ou coxa) para salvar.');
+            showInlineError('measureError', '');
             const key = `body_measures_${currentUser.email}`;
             const list = JSON.parse(localStorage.getItem(key)) || [];
             list.push(record);
             localStorage.setItem(key, JSON.stringify(list));
             Object.values(fields).forEach(id => document.getElementById(id).value = '');
             renderBodyHistory();
-            alert('Medidas salvas neste aparelho!');
+            showToast('✅ Medidas salvas!');
         }
 
         function deleteBodyMeasure(ts) {
-            if (!confirm('Apagar este registro de medidas?')) return;
-            const key = `body_measures_${currentUser.email}`;
-            const list = (JSON.parse(localStorage.getItem(key)) || []).filter(r => r.ts !== ts);
-            localStorage.setItem(key, JSON.stringify(list));
-            renderBodyHistory();
+            confirmInApp('Apagar registro de medidas?', 'Este registro sai do seu histórico corporal. Os outros registros ficam.', 'APAGAR', function() {
+                const key = `body_measures_${currentUser.email}`;
+                const list = (JSON.parse(localStorage.getItem(key)) || []).filter(r => r.ts !== ts);
+                localStorage.setItem(key, JSON.stringify(list));
+                renderBodyHistory();
+                showToast('Registro de medidas apagado.');
+            });
         }
 
         function renderBodyHistory() {

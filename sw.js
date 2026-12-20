@@ -31,10 +31,13 @@ messaging.onBackgroundMessage((payload) => {
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v4';
+const CACHE_NAME = 'diario-natural-v5';
 const assetsToCache = [
   './',
   './index.html',
+  './cloud.js',
+  './manifest.json',
+  './icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
 ];
 

@@ -26,13 +26,29 @@
   function excluded(key) {
     return key.indexOf('firebase:') === 0 || key.indexOf('cloud_sync_') === 0 || key === 'saas_user';
   }
+  function belongsToAccount(key, email) {
+    if (!email) return true;
+    if (key.indexOf(email) >= 0 || key.indexOf('convidado@diario.com') >= 0) return true;
+    if (key.indexOf('custom_name_') === 0 || key.indexOf('tag_') === 0 || key === 'app_theme') return true;
+    return key.indexOf('@') < 0;
+  }
   function snapshot() {
+    var email = (auth && auth.currentUser && auth.currentUser.email) || '';
     var out = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k && !excluded(k)) out[k] = localStorage.getItem(k);
+      if (k && !excluded(k) && belongsToAccount(k, email)) out[k] = localStorage.getItem(k);
     }
     return out;
+  }
+  function clearLocalAccountData(email) {
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if ((email && k.indexOf(email) >= 0) || k.indexOf('custom_name_') === 0 || k.indexOf('tag_') === 0 || k.indexOf('cloud_sync_') === 0 || k === 'saas_user') keys.push(k);
+    }
+    keys.forEach(function (k) { localStorage.removeItem(k); });
   }
   function applyData(data) {
     var changed = false;
@@ -106,17 +122,27 @@
   }
   function friendlyError(e) {
     var code = (e && e.code) || '';
-    if (code === 'auth/invalid-email') return 'E-mail invalido.';
-    if (code === 'auth/weak-password') return 'A senha precisa ter pelo menos 6 caracteres.';
-    if (code === 'auth/email-already-in-use') return 'Ja existe conta com esse e-mail e a senha nao confere. Confira a senha ou use Esqueci minha senha.';
-    if (code === 'auth/too-many-requests') return 'Muitas tentativas. Espere um pouco e tente de novo.';
-    if (code === 'auth/network-request-failed') return 'Sem conexao com a internet.';
-    return 'Nao consegui entrar agora (' + (code || 'erro') + ').';
+    if (code === 'auth/invalid-email') return 'E-mail inválido. Confira se digitou nome@email.com.';
+    if (code === 'auth/weak-password') return 'Senha curta demais: use pelo menos 6 caracteres.';
+    if (code === 'auth/email-already-in-use') return 'Já existe conta com esse e-mail e a senha não confere. Confira a senha ou toque em "Esqueci minha senha".';
+    if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'E-mail ou senha não conferem. Confira e tente de novo, ou use "Esqueci minha senha".';
+    if (code === 'auth/user-not-found') return 'Não achei conta com esse e-mail.';
+    if (code === 'auth/too-many-requests') return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+    if (code === 'auth/network-request-failed') return 'Sem conexão com a internet. Verifique sua rede e tente de novo.';
+    if (code === 'auth/requires-recent-login') return 'Por segurança, saia e entre de novo na conta e repita a exclusão logo em seguida.';
+    return 'Não consegui concluir agora (' + (code || 'erro') + '). Tente de novo.';
+  }
+  function showCloudError(msg) {
+    var el = document.getElementById('cloudError') || document.getElementById('authError');
+    if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+    if (msg && window.showToast) window.showToast(msg, true);
+    else if (msg && !el) alert(msg);
   }
   function doAuth(email, password, name) {
     email = (email || '').trim().toLowerCase();
-    if (!email || email.indexOf('@') < 0) { alert('Digite um e-mail valido.'); return; }
-    if (!password || password.length < 6) { alert('A senha precisa ter pelo menos 6 caracteres.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showCloudError('Digite um e-mail válido, por exemplo nome@email.com.'); return; }
+    if (!password || password.length < 6) { showCloudError('Senha curta demais: use pelo menos 6 caracteres.'); return; }
+    showCloudError('');
     setStatus('Nuvem: entrando...');
     auth.signInWithEmailAndPassword(email, password)
       .then(function (cred) { return finishLogin(cred.user, name); })
@@ -130,8 +156,8 @@
               if (name) cred.user.updateProfile({ displayName: name }).catch(function () {});
               return finishLogin(cred.user, name);
             })
-            .catch(function (e2) { alert(friendlyError(e2)); setStatus('Nuvem: entrar / criar conta'); });
-        } else { alert(friendlyError(e)); setStatus('Nuvem: entrar / criar conta'); }
+            .catch(function (e2) { showCloudError(friendlyError(e2)); setStatus('Nuvem: entrar / criar conta'); });
+        } else { showCloudError(friendlyError(e)); setStatus('Nuvem: entrar / criar conta'); }
       });
   }
   function finishLogin(user, name) {
@@ -146,10 +172,27 @@
     });
   }
   function signOutCloud() {
-    auth.signOut().then(function () {
-      localStorage.removeItem('saas_user');
+    var email = (auth.currentUser || {}).email || '';
+    var uid = currentUid;
+    lastPushed = '';
+    push(uid).then(function () { return auth.signOut(); }).then(function () {
+      clearLocalAccountData(email);
       location.reload();
+    }).catch(function () {
+      auth.signOut().then(function () { clearLocalAccountData(email); location.reload(); });
     });
+  }
+  function deleteAccount() {
+    var user = auth.currentUser;
+    if (!user) return;
+    var email = user.email || '';
+    docRef(user.uid).delete().catch(function () {}).then(function () {
+      return user.delete();
+    }).then(function () {
+      clearLocalAccountData(email);
+      alert('Conta e dados da nuvem apagados.');
+      location.reload();
+    }).catch(function (e) { showCloudError(friendlyError(e)); });
   }
   function openAccountMenu() {
     if (document.getElementById('cloudModal')) return;
@@ -158,14 +201,27 @@
     wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
     wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
       '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
-      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Conectado como ' + auth.currentUser.email + '. Treino e dieta sincronizam automaticamente.</p>' +
+      '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Conectado como ' + auth.currentUser.email + '. Treino e dieta sincronizam automaticamente. Ao sair, a cópia local desta conta é apagada deste aparelho para o convidado não ver suas cargas; seus dados continuam na nuvem.</p>' +
+      '<div id="cloudError" role="alert" style="display:none;background:rgba(198,40,40,.18);border:1px solid #c62828;color:#ffcdd2;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin:0 0 12px"></div>' +
       '<button id="cloudSyncNow" style="width:100%;padding:13px;border:0;border-radius:10px;background:#2e7d32;color:#fff;font-weight:700;margin:0 0 10px">Sincronizar agora</button>' +
-      '<button id="cloudSignOut" style="width:100%;padding:13px;border:1px solid #c62828;border-radius:10px;background:none;color:#ef9a9a;font-weight:700;margin:0 0 10px">Sair da conta</button>' +
+      '<button id="cloudSignOut" style="width:100%;padding:13px;border:1px solid #c62828;border-radius:10px;background:none;color:#ef9a9a;font-weight:700;margin:0 0 10px">Sair da conta (limpa a cópia local)</button>' +
+      '<button id="cloudDelete" style="width:100%;padding:13px;border:1px solid #c62828;border-radius:10px;background:#b71c1c;color:#fff;font-weight:700;margin:0 0 10px">Apagar minha conta e dados da nuvem</button>' +
       '<button id="cloudClose" style="width:100%;padding:10px;border:0;background:none;color:#ccc">Fechar</button></div>';
     document.body.appendChild(wrap);
     document.getElementById('cloudClose').onclick = function () { wrap.remove(); };
     document.getElementById('cloudSyncNow').onclick = function () { lastPushed = ''; push(currentUid); wrap.remove(); };
     document.getElementById('cloudSignOut').onclick = function () { wrap.remove(); signOutCloud(); };
+    document.getElementById('cloudDelete').onclick = function () {
+      var btn = document.getElementById('cloudDelete');
+      if (btn.dataset.armed !== '1') {
+        btn.dataset.armed = '1';
+        btn.textContent = 'Tem certeza? Toque de novo para apagar tudo';
+        showCloudError('Isso apaga sua conta, treino, dieta e medidas da nuvem e deste aparelho. Não tem volta.');
+        setTimeout(function () { if (btn.isConnected) { btn.dataset.armed = ''; btn.textContent = 'Apagar minha conta e dados da nuvem'; } }, 8000);
+        return;
+      }
+      wrap.remove(); deleteAccount();
+    };
   }
   function openModal() {
     if (document.getElementById('cloudModal')) return;
@@ -175,7 +231,8 @@
     wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
       '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
       '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Entre ou crie sua conta para sincronizar treino e dieta entre aparelhos. Se ainda nao tem conta, ela e criada com o e-mail e a senha digitados, e os dados deste aparelho sobem para a nuvem sem apagar nada.</p>' +
-      '<input id="cloudName" placeholder="Seu nome (so ao criar conta)" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
+      '<div id="cloudError" role="alert" style="display:none;background:rgba(198,40,40,.18);border:1px solid #c62828;color:#ffcdd2;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin:0 0 12px"></div>' +
+      '<input id="cloudName" placeholder="Seu nome (só ao criar conta)" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
       '<input id="cloudEmail" type="email" placeholder="E-mail" autocomplete="email" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
       '<input id="cloudPassword" type="password" placeholder="Senha (min. 6 caracteres)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
       '<button id="cloudGo" style="width:100%;padding:13px;border:0;border-radius:10px;background:#2e7d32;color:#fff;font-weight:700">Entrar / Criar conta</button>' +
@@ -187,17 +244,18 @@
       doAuth(document.getElementById('cloudEmail').value, document.getElementById('cloudPassword').value, document.getElementById('cloudName').value.trim());
     };
     document.getElementById('cloudForgot').onclick = function () {
-      var email = document.getElementById('cloudEmail').value.trim();
-      if (!email) { alert('Digite seu e-mail acima primeiro.'); return; }
-      auth.sendPasswordResetEmail(email).then(function () { alert('Enviamos um link para redefinir a senha para ' + email); })
-        .catch(function (e) { alert(friendlyError(e)); });
+      var email = document.getElementById('cloudEmail').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showCloudError('Digite um e-mail válido acima para receber o link de redefinição de senha.'); return; }
+      showCloudError('');
+      auth.sendPasswordResetEmail(email).then(function () { showCloudError(''); alert('Enviamos um link para redefinir a senha para ' + email + '. Confira a caixa de entrada e o spam.'); })
+        .catch(function (e) { showCloudError(friendlyError(e)); });
     };
   }
   function makePill() {
     if (document.getElementById('cloudPill')) return;
     var pill = document.createElement('button');
     pill.id = 'cloudPill';
-    pill.style.cssText = 'position:fixed;left:12px;bottom:86px;z-index:99998;background:rgba(13,18,14,.92);color:#a5d6a7;border:1px solid #2e7d32;border-radius:999px;padding:8px 14px;font-size:13px;font-family:sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+    pill.style.cssText = 'position:fixed;right:12px;top:12px;z-index:99998;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(13,18,14,.92);color:#a5d6a7;border:1px solid #2e7d32;border-radius:999px;padding:7px 12px;font-size:12px;font-family:sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
     pill.textContent = 'Nuvem: carregando...';
     pill.onclick = function () {
       if (currentUid && auth && auth.currentUser) openAccountMenu();
@@ -218,17 +276,10 @@
     }
   }
   function hookApp() {
-    var originalBadge = window.handleBadgeClick;
-    window.handleAuth = function () {
-      var email = (document.getElementById('authEmail') || {}).value || '';
-      var password = (document.getElementById('authPassword') || {}).value || '';
-      var name = ((document.getElementById('authName') || {}).value || '').trim();
-      if (!password) { openModal(); return; }
-      doAuth(email, password, name);
-    };
-    window.handleBadgeClick = function () {
+    window.__meutreinoCloudAuth = function (email, password, name) { doAuth(email, password, name); };
+    window.__meutreinoOpenCloud = function () {
       if (currentUid && auth && auth.currentUser) openAccountMenu();
-      else if (originalBadge) originalBadge();
+      else openModal();
     };
   }
   function start() {
