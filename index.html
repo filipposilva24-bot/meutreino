@@ -111,6 +111,12 @@
         .action-icon-btn:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
         .busy-btn, .tutorial-btn, .move-btn { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--text-highlight); padding: 3px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
         .busy-btn { background: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.4); color: #facc15; }
+        .check-machine-btn { width: 100%; min-height: 46px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.55); color: var(--accent-green); border-radius: 12px; font-size: 0.9rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .check-machine-btn:active { background: rgba(16, 185, 129, 0.3); }
+        .aparelho-section { margin-bottom: 12px; }
+        .aparelho-section h4 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-highlight); }
+        .aparelho-section ul { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; color: var(--text-title); }
+        .aparelho-verdict { font-size: 0.95rem; font-weight: 800; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; line-height: 1.4; }
 
         .day-select-wrapper { margin-bottom: 10px; }
         .swap-select, .day-select { width: 100%; padding: 12px 14px; background-color: var(--bg-card); color: var(--text-title); backdrop-filter: blur(12px); border: 1px solid var(--border-card); border-radius: 12px; font-size: 0.9rem; font-weight: 700; outline: none; margin-bottom: 12px; }
@@ -692,6 +698,34 @@
 
             <button class="btn-primary" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);" onclick="closePhotoResultModal()">
                 FECHAR E CONTINUAR ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CONFERIR APARELHO POR FOTO -->
+    <div id="aparelhoModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px); z-index: 3600; align-items: center; justify-content: center; padding: 16px;">
+        <div class="card-box" style="max-width: 440px; width: 100%; max-height: 88vh; overflow-y: auto; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div class="question-title" style="margin: 0; font-size: 1.1rem; color: var(--accent-green);">📸 Conferir aparelho</div>
+                <button onclick="closeAparelhoModal()" style="background: none; border: none; color: var(--text-sub); font-size: 1.2rem; cursor: pointer; font-weight: 800; padding: 6px;">✕</button>
+            </div>
+            <div id="aparelhoContexto" style="font-size: 0.88rem; color: var(--text-title); font-weight: 700; margin-bottom: 8px;"></div>
+            <div style="font-size: 0.78rem; color: var(--text-sub); line-height: 1.45; margin-bottom: 14px;">
+                Tire a foto do aparelho inteiro, de lado se der, com você posicionado. A foto vai para a IA analisar e <b>não fica salva</b>. Fotografe só você e o aparelho, sem outras pessoas.
+            </div>
+            <input type="file" id="aparelhoCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAparelhoPhoto(this)">
+            <input type="file" id="aparelhoGalleryInput" accept="image/*" style="display:none;" onchange="handleAparelhoPhoto(this)">
+            <div id="aparelhoActions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                <button class="btn-primary" style="margin: 0; min-height: 50px;" onclick="document.getElementById('aparelhoCameraInput').click()">📷 Tirar foto</button>
+                <button class="btn-primary btn-secondary" style="margin: 0; min-height: 50px;" onclick="document.getElementById('aparelhoGalleryInput').click()">🖼️ Da galeria</button>
+            </div>
+            <img id="aparelhoPreview" alt="Foto do aparelho" style="display:none; width:100%; max-height:240px; object-fit:cover; border-radius:12px; margin-bottom:12px;">
+            <div id="aparelhoResult" style="font-size: 0.88rem; line-height: 1.5; color: var(--text-title);"></div>
+            <div style="font-size: 0.75rem; color: var(--text-sub); line-height: 1.45; margin-top: 12px;">
+                Foto parada confere aparelho, regulagem e postura num instante — não o movimento inteiro. Não substitui o professor da academia. Se doer, pare.
+            </div>
+            <button class="btn-primary" style="background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%); margin-top: 14px; min-height: 50px;" onclick="closeAparelhoModal()">
+                VOLTAR PRO EXERCÍCIO ➔
             </button>
         </div>
     </div>
@@ -1281,6 +1315,119 @@
             document.getElementById('photoResultModal').style.display = 'none';
         }
 
+        // ===== Conferir aparelho por foto =====
+        let aparelhoContextoAtual = null;
+        let aparelhoAnalisando = false;
+
+        function escapeHtmlAparelho(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function openAparelhoModal(exercicio, grupo, seriesReps) {
+            const limitacao = (currentUser && localStorage.getItem(`user_limit_${currentUser.email}`)) || userAnswers.limit || 'nenhuma';
+            aparelhoContextoAtual = { exercicio, grupo, seriesReps, limitacao };
+            document.getElementById('aparelhoContexto').innerText = `Exercício da ficha: ${exercicio}${seriesReps ? ` · ${seriesReps}` : ''}${grupo ? ` · ${grupo}` : ''}`;
+            document.getElementById('aparelhoResult').innerHTML = '';
+            const preview = document.getElementById('aparelhoPreview');
+            preview.style.display = 'none';
+            preview.removeAttribute('src');
+            document.getElementById('aparelhoModal').style.display = 'flex';
+        }
+
+        function closeAparelhoModal() {
+            document.getElementById('aparelhoModal').style.display = 'none';
+        }
+
+        async function compressAparelhoImage(file) {
+            // Redimensiona/comprime no aparelho antes de enviar (máx. 1280px, JPEG).
+            const bitmap = await createImageBitmap(file).catch(() => null);
+            let width, height, source;
+            if (bitmap) {
+                width = bitmap.width; height = bitmap.height; source = bitmap;
+            } else {
+                const url = URL.createObjectURL(file);
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const i = new Image();
+                        i.onload = () => resolve(i);
+                        i.onerror = reject;
+                        i.src = url;
+                    });
+                    width = img.naturalWidth; height = img.naturalHeight; source = img;
+                } finally { /* revoga depois do desenho abaixo */ setTimeout(() => URL.revokeObjectURL(url), 4000); }
+            }
+            if (!width || !height) throw new Error('imagem_ilegivel');
+            const scale = Math.min(1, 1280 / Math.max(width, height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+            if (bitmap && bitmap.close) bitmap.close();
+            return canvas.toDataURL('image/jpeg', 0.82);
+        }
+
+        function renderAparelhoSection(title, items) {
+            if (!items || !items.length) return '';
+            return `<div class="aparelho-section"><h4>${title}</h4><ul>${items.map(i => `<li>${escapeHtmlAparelho(i)}</li>`).join('')}</ul></div>`;
+        }
+
+        async function handleAparelhoPhoto(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            if (aparelhoAnalisando) return;
+            const result = document.getElementById('aparelhoResult');
+            const preview = document.getElementById('aparelhoPreview');
+            if (!/^image\//.test(file.type || '')) {
+                result.innerHTML = '<div class="aparelho-verdict" style="background:rgba(239,68,68,.15); color:#fca5a5;">Isso não parece uma foto. Tire uma foto do aparelho ou escolha uma imagem da galeria.</div>';
+                return;
+            }
+            aparelhoAnalisando = true;
+            result.innerHTML = '<div class="aparelho-verdict" style="background:rgba(56,189,248,.15); color:var(--text-highlight);">🔎 Analisando a foto do aparelho… segura aí, seu treino e o timer continuam como estão.</div>';
+            try {
+                const dataUrl = await compressAparelhoImage(file);
+                preview.src = dataUrl;
+                preview.style.display = 'block';
+                const resp = await fetch('/api/conferir-aparelho', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: dataUrl, contexto: aparelhoContextoAtual || {} })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || !data.ok) {
+                    const msg = data.error === 'ia_nao_configurada'
+                        ? 'A IA de análise ainda não está configurada neste app, então não vou inventar uma conferência. Seu treino segue normal.'
+                        : data.error === 'imagem_grande'
+                            ? 'A foto ficou grande demais mesmo comprimida. Tire outra foto, um pouco mais de longe.'
+                            : 'Não consegui analisar agora (rede ou IA indisponível). Tenta de novo em instantes — seu treino não foi afetado.';
+                    result.innerHTML = `<div class="aparelho-verdict" style="background:rgba(239,68,68,.15); color:#fca5a5;">${msg}</div>`;
+                    return;
+                }
+                if (!data.fotoValida) {
+                    result.innerHTML =
+                        `<div class="aparelho-verdict" style="background:rgba(234,179,8,.15); color:#facc15;">⚠️ Não deu pra conferir com essa foto. ${escapeHtmlAparelho(data.motivoFotoInvalida)}</div>` +
+                        renderAparelhoSection('Pra próxima foto', data.ajustes) +
+                        '<div style="font-size:.82rem; color:var(--text-sub);">Toque em “Tirar foto” de novo, de outro ângulo.</div>';
+                    return;
+                }
+                const verdict = data.bateComFicha === 'sim'
+                    ? `<div class="aparelho-verdict" style="background:rgba(16,185,129,.18); color:var(--accent-green);">✅ Aparelho certo: ${escapeHtmlAparelho(data.aparelho)} — bate com o exercício da ficha.</div>`
+                    : data.bateComFicha === 'nao'
+                        ? `<div class="aparelho-verdict" style="background:rgba(239,68,68,.15); color:#fca5a5;">❌ Esse aparelho (${escapeHtmlAparelho(data.aparelho)}) não bate com o exercício da ficha. Confira os ajustes abaixo antes de começar.</div>`
+                        : `<div class="aparelho-verdict" style="background:rgba(234,179,8,.15); color:#facc15;">🤔 Aparelho identificado: ${escapeHtmlAparelho(data.aparelho)}. Não deu pra ter certeza se bate com a ficha — confira o nome/adesivo do aparelho.</div>`;
+                result.innerHTML = verdict +
+                    (data.alerta ? `<div class="aparelho-verdict" style="background:rgba(239,68,68,.18); color:#fca5a5;">🚨 ${escapeHtmlAparelho(data.alerta)}</div>` : '') +
+                    renderAparelhoSection('🔧 Regulagem', data.regulagem) +
+                    renderAparelhoSection('🧍 Postura na foto', data.postura) +
+                    renderAparelhoSection('✅ Ajuste antes de começar', data.ajustes) +
+                    `<div style="font-size:.78rem; color:var(--text-sub);">Confiança da análise: ${escapeHtmlAparelho(data.confianca)}. Foto analisada e descartada, nada ficou salvo.</div>`;
+            } catch (e) {
+                result.innerHTML = '<div class="aparelho-verdict" style="background:rgba(239,68,68,.15); color:#fca5a5;">Não consegui ler essa foto neste aparelho. Tenta tirar outra foto (JPG) — seu treino e suas cargas continuam intactos.</div>';
+            } finally {
+                aparelhoAnalisando = false;
+            }
+        }
+
         function toggleHelpModal() {
             const modal = document.getElementById('helpModal');
             if (!modal) return;
@@ -1717,6 +1864,7 @@
                             </div>
                         </div>
                         ${historyHTML}
+                        ${isWarmupPhase ? '' : `<button class="check-machine-btn" onclick="openAparelhoModal(decodeURIComponent('${encodeURIComponent(savedName)}'), decodeURIComponent('${encodeURIComponent(ex.group || '')}'), decodeURIComponent('${encodeURIComponent(effectiveSets + 'x ' + ex.reps)}'))">📸 Conferir aparelho</button>`}
                         ${setsHTML}
                         ${setActionsBar}
                     </div>
