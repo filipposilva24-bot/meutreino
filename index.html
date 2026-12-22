@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Diário de Cargas Natural & Nutri Coach</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -35,7 +35,7 @@
                               url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1200');
             background-size: cover;
             background-position: center;
-            background-attachment: fixed;
+            background-attachment: scroll;
             background-repeat: no-repeat;
             color: var(--text-title);
             margin: 0;
@@ -45,6 +45,7 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .app-container { width: 100%; max-width: 480px; }
@@ -202,7 +203,7 @@
         .vc-item { font-size: 0.78rem; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; justify-content: space-between; align-items: center; }
         .vc-footer { font-size: 0.65rem; color: var(--text-sub); text-align: center; margin-top: 14px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
 
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background-color: rgba(18, 24, 41, 0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border-card); display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: 10px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(70px + env(safe-area-inset-bottom, 0px)); background-color: rgba(18, 24, 41, 0.98); border-top: 1px solid var(--border-card); display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateZ(0); -webkit-transform: translateZ(0); }
         .nav-item { background: none; border: none; color: var(--text-sub); font-size: 0.65rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 8px; }
         .nav-item.active { color: var(--accent-primary); }
         .nav-item.nutri-active { color: #8b5cf6; }
@@ -1568,7 +1569,20 @@
             document.getElementById('profileModal').style.display = 'flex';
             document.body.style.overflow = 'hidden';
         }
-        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; document.body.style.overflow = ''; }
+        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; document.body.style.overflow = ''; ancorarBarraInferior(); }
+        function ancorarBarraInferior() {
+            const nav = document.getElementById('bottomNav');
+            if (!nav || !window.visualViewport) return;
+            const vv = window.visualViewport;
+            const folga = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            nav.style.bottom = folga + 'px';
+        }
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', ancorarBarraInferior);
+            window.visualViewport.addEventListener('scroll', ancorarBarraInferior);
+        }
+        window.addEventListener('orientationchange', () => setTimeout(ancorarBarraInferior, 250));
+        document.addEventListener('focusout', () => setTimeout(ancorarBarraInferior, 250));
         function logoutLocal() {
             confirmInApp('Sair deste aparelho?', 'Você volta para a tela de entrada. Os dados salvos neste aparelho continuam aqui; para sair da nuvem e limpar a cópia local da conta, use "Conta na nuvem" > "Sair da conta".', 'SAIR', function() {
                 localStorage.removeItem('saas_user');
