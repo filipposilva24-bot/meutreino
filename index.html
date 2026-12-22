@@ -109,9 +109,10 @@
         .exercise-target { font-size: 0.72rem; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: var(--text-highlight); padding: 4px 8px; border-radius: 8px; }
         .action-icon-btn { background: none; border: none; color: var(--text-sub); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.2s; }
         .action-icon-btn:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
-        .busy-btn, .tutorial-btn, .move-btn { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--text-highlight); padding: 3px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+        .busy-btn, .tutorial-btn { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--text-highlight); padding: 3px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 28px; }
+        .move-btn { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--text-highlight); width: 36px; height: 36px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .busy-btn { background: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.4); color: #facc15; }
-        .check-machine-btn { width: 100%; min-height: 46px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.55); color: var(--accent-green); border-radius: 12px; font-size: 0.9rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .check-machine-btn { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.55); color: var(--accent-green); padding: 3px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 28px; }
         .check-machine-btn:active { background: rgba(16, 185, 129, 0.3); }
         .aparelho-section { margin-bottom: 12px; }
         .aparelho-section h4 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-highlight); }
@@ -1864,7 +1865,7 @@
                         <div class="set-row" style="${isWarmupPhase ? 'grid-template-columns: 46px 1fr 1fr 38px;' : ''}">
                             <span class="set-label">SET ${i}</span>
                             ${inputKg}
-                            <input type="text" placeholder="Reps/Tempo" id="${ex.id}_reps_${i}" value="${repsVal}" oninput="handleInputLiveSave('${ex.id}', ${i}, 'reps', this.value)">
+                            <input type="text" placeholder="Reps" aria-label="Repetições ou tempo" id="${ex.id}_reps_${i}" value="${repsVal}" oninput="handleInputLiveSave('${ex.id}', ${i}, 'reps', this.value)">
                             ${tagsHtml}
                             <button class="${checkClass}" id="chk_${ex.id}_${i}" onclick="toggleCheck(this, '${dayKey}', '${ex.group}', '${ex.id}', ${i})">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1876,8 +1877,8 @@
 
                 let moveBenefits = isWarmupPhase ? '' : `
                     <div style="display:flex; gap: 4px;">
-                        ${index > 0 ? `<button class="move-btn" onclick="moveExercise('${dayKey}', ${index}, -1)">▲ Subir</button>` : ''}
-                        ${index < exercisesToRender.length - 1 ? `<button class="move-btn" onclick="moveExercise('${dayKey}', ${index}, 1)">▼ Descer</button>` : ''}
+                        ${index > 0 ? `<button class="move-btn" aria-label="Subir exercício" title="Subir" onclick="moveExercise('${dayKey}', ${index}, -1)">▲</button>` : ''}
+                        ${index < exercisesToRender.length - 1 ? `<button class="move-btn" aria-label="Descer exercício" title="Descer" onclick="moveExercise('${dayKey}', ${index}, 1)">▼</button>` : ''}
                     </div>
                 `;
 
@@ -1898,7 +1899,7 @@
                                     <span class="exercise-target">${effectiveSets}x ${ex.reps} (${ex.group})</span>
                                     ${isWarmupPhase ? '' : `<button class="busy-btn" onclick="openBusyModal('${ex.id}', '${savedName}')">🔄 Ocupado</button>`}
                                     <button class="tutorial-btn" onclick="openTutorialModal('${ex.id}', '${savedName}', '${ex.tutorial}')">📖 Tutorial</button>
-                                </div>
+                                            </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
                                 ${moveBenefits}
@@ -1906,7 +1907,6 @@
                             </div>
                         </div>
                         ${historyHTML}
-                        ${isWarmupPhase ? '' : `<button class="check-machine-btn" onclick="openAparelhoModal(decodeURIComponent('${encodeURIComponent(savedName)}'), decodeURIComponent('${encodeURIComponent(ex.group || '')}'), decodeURIComponent('${encodeURIComponent(effectiveSets + 'x ' + ex.reps)}'))">📸 Conferir aparelho</button>`}
                         ${setsHTML}
                         ${setActionsBar}
                     </div>
@@ -2948,40 +2948,155 @@
         }
         /* Tutoriais completos + animação por padrão de movimento */
         const TUTORIALS={
-         supino_m:{alvo:'Peito (principal), ombros e tríceps',padrao:'push',passos:['Ajuste o banco para as pegadas ficarem na linha do meio do peito.','Escápulas juntas e para baixo, pés firmes no chão.','Empurre até quase esticar, sem travar os cotovelos.','Volte devagar até sentir alongar o peito, sem bater a máquina.'],postura:'Pegada um pouco mais larga que os ombros, punhos retos, cotovelos a cerca de 45° do tronco.',erros:'Subir os ombros para as orelhas; deixar os cotovelos muito abertos; usar impulso.',seguranca:'Se doer a frente do ombro, reduza a amplitude e a carga.'},
-         sup_inc_m:{alvo:'Peito superior, ombros e tríceps',padrao:'push',passos:['Banco inclinado por volta de 30°.','Pegadas na linha da parte alta do peito.','Empurre para cima e levemente para dentro.','Desça controlando até alongar, sem relaxar no fundo.'],postura:'Escápulas presas no banco, pés apoiados, punhos retos.',erros:'Inclinar demais e virar desenvolvimento; arquear a lombar para ajudar.',seguranca:'Ombro sensível: diminua a inclinação e a carga.'},
-         crossover:{alvo:'Peito',padrao:'fly',passos:['Polias na altura dos ombros ou um pouco acima.','Um pé à frente, tronco levemente inclinado.','Feche os braços como um abraço, cotovelos levemente flexionados e fixos.','Abra devagar até alongar o peito.'],postura:'Ombros para baixo, peito aberto, sem girar o tronco.',erros:'Dobrar e esticar o cotovelo (vira tríceps); usar o peso do corpo para puxar.',seguranca:'Não abra além do conforto do ombro.'},
-         remada_c:{alvo:'Costas, bíceps e posterior de ombro',padrao:'pullh',passos:['Pés na largura do quadril, joelhos levemente flexionados.','Incline o tronco a cerca de 45° empurrando o quadril para trás, coluna neutra.','Puxe a barra em direção ao umbigo, cotovelos para trás.','Desça controlando até os braços esticarem, sem arredondar as costas.'],postura:'Pegada pronada na largura dos ombros, abdômen firme.',erros:'Arredondar a lombar; balançar o tronco; puxar para o peito com os cotovelos abertos.',seguranca:'Dor lombar: troque pela remada apoiada e reduza a carga.'},
-         remada_apoiada:{alvo:'Costas e bíceps',padrao:'pullh',passos:['Ajuste o apoio para o peito ficar firme e os pés no chão.','Pegue as alças com os braços esticados.','Puxe os cotovelos para trás, apertando as escápulas.','Volte devagar sem tirar o peito do apoio.'],postura:'Peito colado no apoio o tempo todo, pescoço neutro.',erros:'Descolar o peito para roubar; encolher os ombros.',seguranca:'Boa opção quando a lombar está cansada.'},
-         puxada_a:{alvo:'Costas (dorsais) e bíceps',padrao:'pullv',passos:['Trave as coxas no apoio e pegue a barra aberta.','Peito aberto, leve inclinação para trás.','Puxe a barra até a parte alta do peito, cotovelos para baixo.','Suba controlando até alongar as costas.'],postura:'Pegada pronada mais larga que os ombros, ombros longe das orelhas.',erros:'Balançar o corpo; puxar atrás da nuca; encolher os ombros.',seguranca:'Nunca puxe atrás da nuca.'},
-         cruc_inv:{alvo:'Posterior de ombro e parte alta das costas',padrao:'fly',passos:['Polia na altura do rosto ou máquina de voador invertido.','Cotovelos levemente flexionados e fixos.','Abra os braços para trás apertando as escápulas.','Volte devagar sem deixar o peso bater.'],postura:'Tronco firme, pescoço neutro, ombros para baixo.',erros:'Usar impulso; transformar em remada dobrando o cotovelo.',seguranca:'Carga leve e controle valem mais que peso aqui.'},
-         desenv_m:{alvo:'Ombros e tríceps',padrao:'overhead',passos:['Banco com as pegadas na altura das orelhas.','Costas apoiadas, abdômen firme.','Empurre para cima até quase esticar os cotovelos.','Desça até a altura das orelhas, controlando.'],postura:'Punhos retos sobre os cotovelos, sem arquear a lombar.',erros:'Arquear as costas; descer rápido demais; travar os cotovelos com força.',seguranca:'Dor no ombro ao elevar: reduza amplitude e carga, ou troque o exercício.'},
-         elev_lat:{alvo:'Ombro lateral',padrao:'lateral',passos:['Halteres ou polia ao lado do corpo, cotovelo levemente flexionado.','Eleve liderando com o cotovelo até a altura do ombro.','Pause breve no topo.','Desça devagar, sem deixar cair.'],postura:'Tronco firme, sem balançar; mão um pouco abaixo do cotovelo.',erros:'Subir acima do ombro encolhendo o trapézio; usar impulso do tronco.',seguranca:'Carga leve: é exercício de precisão, não de força bruta.'},
-         tri_corda:{alvo:'Tríceps',padrao:'triceps',passos:['Polia alta, pegue a corda com pegada neutra.','Cotovelos colados ao lado do tronco.','Empurre para baixo até esticar, abrindo a corda no final.','Volte até o antebraço passar um pouco do paralelo, sem mover o cotovelo.'],postura:'Tronco levemente inclinado, ombros para baixo.',erros:'Mover os cotovelos para frente; usar o peso do corpo.',seguranca:'Cotovelo doendo: reduza a carga e confira a pegada.'},
-         tri_franc:{alvo:'Tríceps (cabeça longa)',padrao:'triceps',passos:['Polia ou halter acima da cabeça, cotovelos apontando para cima.','Desça atrás da cabeça flexionando só o cotovelo.','Estique empurrando para cima, sem abrir os cotovelos.','Controle a volta alongando o tríceps.'],postura:'Abdômen firme para não arquear a lombar, cotovelos próximos.',erros:'Abrir os cotovelos; arquear as costas; descer rápido.',seguranca:'Ombro ou cotovelo sensível: prefira a corda na polia.'},
-         rosca_inc:{alvo:'Bíceps',padrao:'curl',passos:['Banco inclinado a cerca de 45°, braços caídos para trás.','Suba o halter girando a palma para cima.','Aperte no topo sem mover o ombro.','Desça até quase esticar, controlando o alongamento.'],postura:'Ombros para trás no banco, cotovelos parados ao lado do corpo.',erros:'Balançar o tronco; deixar o cotovelo ir para frente no topo.',seguranca:'Alongamento forte no fundo: comece leve.'},
-         rosca_mart:{alvo:'Bíceps e braquial',padrao:'curl',passos:['Pegada neutra, palmas uma para a outra.','Cotovelos colados ao tronco.','Suba até a altura do peito apertando o braço.','Desça devagar até quase esticar.'],postura:'Tronco firme, punhos retos.',erros:'Balançar o corpo; mover os cotovelos para trás.',seguranca:'Sem dor no punho: mantenha a pegada neutra o tempo todo.'},
-         agach_hack:{alvo:'Pernas: quadríceps e glúteos',padrao:'squat',passos:['Costas apoiadas, pés na largura dos ombros na plataforma.','Destrave e desça controlando até cerca de 90° de joelho, ou onde mantém a postura.','Empurre a plataforma com o pé inteiro.','Suba sem travar os joelhos com força.'],postura:'Joelhos alinhados com a ponta dos pés, abdômen firme.',erros:'Joelhos caindo para dentro; calcanhar saindo da plataforma; descer rápido.',seguranca:'Use as travas de segurança e não desça além do conforto do joelho/lombar.'},
-         leg_press:{alvo:'Pernas: quadríceps, glúteos e posteriores',padrao:'legpress',passos:['Sente com a lombar e o quadril bem apoiados.','Pés na plataforma na largura dos ombros.','Desça até os joelhos chegarem perto do peito sem tirar o quadril do banco.','Empurre com o pé inteiro, sem travar os joelhos.'],postura:'Joelhos na linha dos pés, mãos nas alças, não nos joelhos.',erros:'Tirar o quadril do banco no fundo; empurrar só com a ponta do pé.',seguranca:'Confira as travas antes de soltar o peso.'},
-         stiff_smith:{alvo:'Posterior de coxa e glúteos',padrao:'hinge',passos:['Pés na largura do quadril, joelhos levemente flexionados e fixos.','Empurre o quadril para trás descendo a barra rente às pernas.','Desça até sentir alongar o posterior, coluna neutra.','Suba apertando os glúteos, sem hiperestender a lombar.'],postura:'Barra perto do corpo, peito aberto, olhar para frente/baixo.',erros:'Arredondar as costas; dobrar muito o joelho (vira agachamento); afastar a barra.',seguranca:'Alongamento não é dor: pare antes de perder a postura.'},
-         cad_ext:{alvo:'Quadríceps',padrao:'legext',passos:['Ajuste o encosto e o rolo logo acima do tornozelo.','Segure as alças e estique os joelhos.','Pause 1 segundo no topo apertando a coxa.','Volte devagar sem deixar o peso bater.'],postura:'Quadril colado no banco, ponta do pé para cima.',erros:'Chutar o peso; tirar o quadril do banco.',seguranca:'Joelho sensível: reduza a carga e a amplitude final.'},
-         cad_flexora:{alvo:'Posterior de coxa',padrao:'legcurl',passos:['Ajuste o rolo atrás do tornozelo e trave as coxas.','Flexione os joelhos puxando o rolo para baixo/atrás.','Aperte no final do movimento.','Volte controlando até quase esticar.'],postura:'Quadril firme no banco, sem arquear a lombar.',erros:'Usar impulso; soltar a volta rápido.',seguranca:'Cãibra no posterior: reduza a carga e alongue entre séries.'},
-         pant_pe:{alvo:'Panturrilhas',padrao:'calf',passos:['Apoie a ponta dos pés na borda, calcanhares livres.','Desça até alongar bem a panturrilha, pausa de 2 segundos.','Suba o mais alto que conseguir.','Pause no topo e repita sem quicar.'],postura:'Joelhos quase esticados, tronco firme, segure no apoio.',erros:'Quicar usando o tendão; amplitude curta e rápida.',seguranca:'Sem dor no tendão de Aquiles; amplitude confortável.'},
-         abducao_m:{alvo:'Glúteo médio e lateral do quadril',padrao:'abduction',passos:['Sente com as costas apoiadas e os joelhos nos apoios.','Abra as pernas empurrando com a lateral do quadril.','Pause breve aberto.','Feche devagar sem deixar bater.'],postura:'Tronco firme, sem girar o quadril.',erros:'Balançar o tronco; abrir rápido demais.',seguranca:'Amplitude confortável para o quadril.'},
-         elev_pelvica:{alvo:'Glúteos',padrao:'hinge',passos:['Costas apoiadas, pés firmes no chão na largura do quadril.','Empurre o quadril para cima apertando os glúteos.','Topo com joelhos a cerca de 90°, queixo recolhido.','Desça controlando sem relaxar totalmente.'],postura:'Costelas para baixo, sem hiperestender a lombar no topo.',erros:'Empurrar com a lombar; pés longe demais pegando posterior.',seguranca:'Desconforto lombar: reduza a amplitude e confira a posição dos pés.'},
-         ab_infra:{alvo:'Core (abdômen inferior)',padrao:'core',passos:['Deite ou apoie os antebraços, lombar pressionada no apoio.','Eleve as pernas flexionando o quadril.','No topo, tire levemente o quadril do apoio.','Desça devagar sem arquear a lombar.'],postura:'Abdômen firme o tempo todo, sem balançar.',erros:'Usar impulso; arquear a lombar na descida.',seguranca:'Lombar doendo: dobre mais os joelhos e reduza a amplitude.'}
+         supino_m:{alvo:'Peito (principal), ombros e tríceps',padrao:'push',resp:'Inspire descendo as pegadas até alongar o peito e expire empurrando para frente, soltando o ar na metade final do empurrão.',passos:['Ajuste o banco para as pegadas ficarem na linha do meio do peito.','Escápulas juntas e para baixo, pés firmes no chão.','Empurre até quase esticar, sem travar os cotovelos.','Volte devagar até sentir alongar o peito, sem bater a máquina.'],postura:'Pegada um pouco mais larga que os ombros, punhos retos, cotovelos a cerca de 45° do tronco.',erros:'Subir os ombros para as orelhas; deixar os cotovelos muito abertos; usar impulso.',seguranca:'Se doer a frente do ombro, reduza a amplitude e a carga.'},
+         sup_inc_m:{alvo:'Peito superior, ombros e tríceps',padrao:'push',resp:'Inspire na descida até a linha da parte alta do peito e expire empurrando para cima, sem prender o ar no topo.',passos:['Banco inclinado por volta de 30°.','Pegadas na linha da parte alta do peito.','Empurre para cima e levemente para dentro.','Desça controlando até alongar, sem relaxar no fundo.'],postura:'Escápulas presas no banco, pés apoiados, punhos retos.',erros:'Inclinar demais e virar desenvolvimento; arquear a lombar para ajudar.',seguranca:'Ombro sensível: diminua a inclinação e a carga.'},
+         crossover:{alvo:'Peito',padrao:'fly',resp:'Inspire abrindo os braços e alongando o peito; expire fechando o abraço, soltando o ar ao juntar as mãos no centro.',passos:['Polias na altura dos ombros ou um pouco acima.','Um pé à frente, tronco levemente inclinado.','Feche os braços como um abraço, cotovelos levemente flexionados e fixos.','Abra devagar até alongar o peito.'],postura:'Ombros para baixo, peito aberto, sem girar o tronco.',erros:'Dobrar e esticar o cotovelo (vira tríceps); usar o peso do corpo para puxar.',seguranca:'Não abra além do conforto do ombro.'},
+         remada_c:{alvo:'Costas, bíceps e posterior de ombro',padrao:'pullh',resp:'Inspire com a barra embaixo e o tronco firme; expire puxando a barra até o umbigo. Não solte todo o ar com a lombar carregada.',passos:['Pés na largura do quadril, joelhos levemente flexionados.','Incline o tronco a cerca de 45° empurrando o quadril para trás, coluna neutra.','Puxe a barra em direção ao umbigo, cotovelos para trás.','Desça controlando até os braços esticarem, sem arredondar as costas.'],postura:'Pegada pronada na largura dos ombros, abdômen firme.',erros:'Arredondar a lombar; balançar o tronco; puxar para o peito com os cotovelos abertos.',seguranca:'Dor lombar: troque pela remada apoiada e reduza a carga.'},
+         remada_apoiada:{alvo:'Costas e bíceps',padrao:'pullh',resp:'Inspire com os braços esticados e o peito no apoio; expire puxando os cotovelos para trás e apertando as escápulas.',passos:['Ajuste o apoio para o peito ficar firme e os pés no chão.','Pegue as alças com os braços esticados.','Puxe os cotovelos para trás, apertando as escápulas.','Volte devagar sem tirar o peito do apoio.'],postura:'Peito colado no apoio o tempo todo, pescoço neutro.',erros:'Descolar o peito para roubar; encolher os ombros.',seguranca:'Boa opção quando a lombar está cansada.'},
+         puxada_a:{alvo:'Costas (dorsais) e bíceps',padrao:'pullv',resp:'Inspire com a barra lá em cima, alongando as costas; expire puxando a barra até a parte alta do peito.',passos:['Trave as coxas no apoio e pegue a barra aberta.','Peito aberto, leve inclinação para trás.','Puxe a barra até a parte alta do peito, cotovelos para baixo.','Suba controlando até alongar as costas.'],postura:'Pegada pronada mais larga que os ombros, ombros longe das orelhas.',erros:'Balançar o corpo; puxar atrás da nuca; encolher os ombros.',seguranca:'Nunca puxe atrás da nuca.'},
+         cruc_inv:{alvo:'Posterior de ombro e parte alta das costas',padrao:'fly',resp:'Inspire fechando os braços na frente e expire abrindo para trás, soltando o ar ao apertar as escápulas.',passos:['Polia na altura do rosto ou máquina de voador invertido.','Cotovelos levemente flexionados e fixos.','Abra os braços para trás apertando as escápulas.','Volte devagar sem deixar o peso bater.'],postura:'Tronco firme, pescoço neutro, ombros para baixo.',erros:'Usar impulso; transformar em remada dobrando o cotovelo.',seguranca:'Carga leve e controle valem mais que peso aqui.'},
+         desenv_m:{alvo:'Ombros e tríceps',padrao:'overhead',resp:'Inspire com as pegadas na altura das orelhas e expire empurrando para cima, soltando o ar sem arquear a lombar.',passos:['Banco com as pegadas na altura das orelhas.','Costas apoiadas, abdômen firme.','Empurre para cima até quase esticar os cotovelos.','Desça até a altura das orelhas, controlando.'],postura:'Punhos retos sobre os cotovelos, sem arquear a lombar.',erros:'Arquear as costas; descer rápido demais; travar os cotovelos com força.',seguranca:'Dor no ombro ao elevar: reduza amplitude e carga, ou troque o exercício.'},
+         elev_lat:{alvo:'Ombro lateral',padrao:'lateral',resp:'Inspire com os halteres ao lado do corpo e expire elevando até a altura do ombro; inspire de novo na descida lenta.',passos:['Halteres ou polia ao lado do corpo, cotovelo levemente flexionado.','Eleve liderando com o cotovelo até a altura do ombro.','Pause breve no topo.','Desça devagar, sem deixar cair.'],postura:'Tronco firme, sem balançar; mão um pouco abaixo do cotovelo.',erros:'Subir acima do ombro encolhendo o trapézio; usar impulso do tronco.',seguranca:'Carga leve: é exercício de precisão, não de força bruta.'},
+         tri_corda:{alvo:'Tríceps',padrao:'triceps',resp:'Inspire com os cotovelos flexionados e a corda perto do peito; expire empurrando para baixo e abrindo a corda no final.',passos:['Polia alta, pegue a corda com pegada neutra.','Cotovelos colados ao lado do tronco.','Empurre para baixo até esticar, abrindo a corda no final.','Volte até o antebraço passar um pouco do paralelo, sem mover o cotovelo.'],postura:'Tronco levemente inclinado, ombros para baixo.',erros:'Mover os cotovelos para frente; usar o peso do corpo.',seguranca:'Cotovelo doendo: reduza a carga e confira a pegada.'},
+         tri_franc:{alvo:'Tríceps (cabeça longa)',padrao:'triceps',resp:'Inspire descendo atrás da cabeça e alongando o tríceps; expire esticando os cotovelos para cima.',passos:['Polia ou halter acima da cabeça, cotovelos apontando para cima.','Desça atrás da cabeça flexionando só o cotovelo.','Estique empurrando para cima, sem abrir os cotovelos.','Controle a volta alongando o tríceps.'],postura:'Abdômen firme para não arquear a lombar, cotovelos próximos.',erros:'Abrir os cotovelos; arquear as costas; descer rápido.',seguranca:'Ombro ou cotovelo sensível: prefira a corda na polia.'},
+         rosca_inc:{alvo:'Bíceps',padrao:'curl',resp:'Inspire com o braço esticado para trás, no alongamento; expire subindo o halter e apertando o bíceps no topo.',passos:['Banco inclinado a cerca de 45°, braços caídos para trás.','Suba o halter girando a palma para cima.','Aperte no topo sem mover o ombro.','Desça até quase esticar, controlando o alongamento.'],postura:'Ombros para trás no banco, cotovelos parados ao lado do corpo.',erros:'Balançar o tronco; deixar o cotovelo ir para frente no topo.',seguranca:'Alongamento forte no fundo: comece leve.'},
+         rosca_mart:{alvo:'Bíceps e braquial',padrao:'curl',resp:'Inspire descendo o peso com a pegada neutra e expire subindo até a altura do peito.',passos:['Pegada neutra, palmas uma para a outra.','Cotovelos colados ao tronco.','Suba até a altura do peito apertando o braço.','Desça devagar até quase esticar.'],postura:'Tronco firme, punhos retos.',erros:'Balançar o corpo; mover os cotovelos para trás.',seguranca:'Sem dor no punho: mantenha a pegada neutra o tempo todo.'},
+         agach_hack:{alvo:'Pernas: quadríceps e glúteos',padrao:'squat',resp:'Inspire descendo e travando o abdômen; expire empurrando a plataforma para subir, soltando o ar ao passar da parte mais difícil.',passos:['Costas apoiadas, pés na largura dos ombros na plataforma.','Destrave e desça controlando até cerca de 90° de joelho, ou onde mantém a postura.','Empurre a plataforma com o pé inteiro.','Suba sem travar os joelhos com força.'],postura:'Joelhos alinhados com a ponta dos pés, abdômen firme.',erros:'Joelhos caindo para dentro; calcanhar saindo da plataforma; descer rápido.',seguranca:'Use as travas de segurança e não desça além do conforto do joelho/lombar.'},
+         leg_press:{alvo:'Pernas: quadríceps, glúteos e posteriores',padrao:'legpress',resp:'Inspire descendo a plataforma até perto do peito; expire empurrando com o pé inteiro, sem prender o ar por várias repetições.',passos:['Sente com a lombar e o quadril bem apoiados.','Pés na plataforma na largura dos ombros.','Desça até os joelhos chegarem perto do peito sem tirar o quadril do banco.','Empurre com o pé inteiro, sem travar os joelhos.'],postura:'Joelhos na linha dos pés, mãos nas alças, não nos joelhos.',erros:'Tirar o quadril do banco no fundo; empurrar só com a ponta do pé.',seguranca:'Confira as travas antes de soltar o peso.'},
+         stiff_smith:{alvo:'Posterior de coxa e glúteos',padrao:'hinge',resp:'Inspire empurrando o quadril para trás e descendo a barra; expire subindo e apertando os glúteos no topo.',passos:['Pés na largura do quadril, joelhos levemente flexionados e fixos.','Empurre o quadril para trás descendo a barra rente às pernas.','Desça até sentir alongar o posterior, coluna neutra.','Suba apertando os glúteos, sem hiperestender a lombar.'],postura:'Barra perto do corpo, peito aberto, olhar para frente/baixo.',erros:'Arredondar as costas; dobrar muito o joelho (vira agachamento); afastar a barra.',seguranca:'Alongamento não é dor: pare antes de perder a postura.'},
+         cad_ext:{alvo:'Quadríceps',padrao:'legext',resp:'Inspire descendo o rolo e expire esticando os joelhos, soltando o ar na pausa de 1 segundo no topo.',passos:['Ajuste o encosto e o rolo logo acima do tornozelo.','Segure as alças e estique os joelhos.','Pause 1 segundo no topo apertando a coxa.','Volte devagar sem deixar o peso bater.'],postura:'Quadril colado no banco, ponta do pé para cima.',erros:'Chutar o peso; tirar o quadril do banco.',seguranca:'Joelho sensível: reduza a carga e a amplitude final.'},
+         cad_flexora:{alvo:'Posterior de coxa',padrao:'legcurl',resp:'Inspire com as pernas esticadas e expire flexionando os joelhos, soltando o ar ao apertar o posterior no final.',passos:['Ajuste o rolo atrás do tornozelo e trave as coxas.','Flexione os joelhos puxando o rolo para baixo/atrás.','Aperte no final do movimento.','Volte controlando até quase esticar.'],postura:'Quadril firme no banco, sem arquear a lombar.',erros:'Usar impulso; soltar a volta rápido.',seguranca:'Cãibra no posterior: reduza a carga e alongue entre séries.'},
+         pant_pe:{alvo:'Panturrilhas',padrao:'calf',resp:'Inspire descendo até alongar a panturrilha e expire subindo na ponta dos pés, soltando o ar na pausa do topo.',passos:['Apoie a ponta dos pés na borda, calcanhares livres.','Desça até alongar bem a panturrilha, pausa de 2 segundos.','Suba o mais alto que conseguir.','Pause no topo e repita sem quicar.'],postura:'Joelhos quase esticados, tronco firme, segure no apoio.',erros:'Quicar usando o tendão; amplitude curta e rápida.',seguranca:'Sem dor no tendão de Aquiles; amplitude confortável.'},
+         abducao_m:{alvo:'Glúteo médio e lateral do quadril',padrao:'abduction',resp:'Inspire fechando as pernas devagar e expire abrindo contra os apoios, soltando o ar com o glúteo apertado.',passos:['Sente com as costas apoiadas e os joelhos nos apoios.','Abra as pernas empurrando com a lateral do quadril.','Pause breve aberto.','Feche devagar sem deixar bater.'],postura:'Tronco firme, sem girar o quadril.',erros:'Balançar o tronco; abrir rápido demais.',seguranca:'Amplitude confortável para o quadril.'},
+         elev_pelvica:{alvo:'Glúteos',padrao:'hinge',resp:'Inspire descendo o quadril e expire empurrando para cima, soltando o ar ao apertar os glúteos no topo.',passos:['Costas apoiadas, pés firmes no chão na largura do quadril.','Empurre o quadril para cima apertando os glúteos.','Topo com joelhos a cerca de 90°, queixo recolhido.','Desça controlando sem relaxar totalmente.'],postura:'Costelas para baixo, sem hiperestender a lombar no topo.',erros:'Empurrar com a lombar; pés longe demais pegando posterior.',seguranca:'Desconforto lombar: reduza a amplitude e confira a posição dos pés.'},
+         ab_infra:{alvo:'Core (abdômen inferior)',padrao:'core',resp:'Expire elevando as pernas e tirando o quadril do apoio, esvaziando a barriga; inspire descendo devagar sem arquear a lombar.',passos:['Deite ou apoie os antebraços, lombar pressionada no apoio.','Eleve as pernas flexionando o quadril.','No topo, tire levemente o quadril do apoio.','Desça devagar sem arquear a lombar.'],postura:'Abdômen firme o tempo todo, sem balançar.',erros:'Usar impulso; arquear a lombar na descida.',seguranca:'Lombar doendo: dobre mais os joelhos e reduza a amplitude.'}
         };
         function tutorialAnimation(padrao,group){
             const color=groupState(group).fill;
-            const limb={push:'M60 62 L92 62',pullv:'M60 58 L88 26',pullh:'M60 62 L90 74',overhead:'M60 58 L60 22',lateral:'M60 58 L94 58',fly:'M60 62 L90 78',curl:'M60 62 L74 88',triceps:'M60 62 L88 86',squat:'M60 96 L44 128',hinge:'M60 70 L88 92',legpress:'M60 110 L96 92',legext:'M58 112 L92 112',legcurl:'M58 112 L84 132',calf:'M60 130 L60 168',abduction:'M60 112 L92 126',core:'M46 104 L84 84'}[padrao]||'M60 62 L92 62';
+            const skin='#cbd5e1',dark='#64748b',equip='#38bdf8',metal='#94a3b8';
+            const head=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="${dark}"/>`;
+            const torso=(d)=>`<path class="mt-target" d="${d}" fill="${color}"/>`;
+            const limb=(d,w)=>`<path d="${d}" stroke="${skin}" stroke-width="${w||8}" stroke-linecap="round" fill="none"/>`;
+            const bar=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${metal}" stroke-width="${w||5}" stroke-linecap="round"/>`;
+            const cable=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${equip}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+            const bench=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="${dark}"/><path d="M${x+8} ${y+7} L${x+4} 158 M${x+w-8} ${y+7} L${x+w-4} 158" stroke="${dark}" stroke-width="5" stroke-linecap="round"/>`;
+            const floor=`<path d="M14 160 L186 160" stroke="rgba(148,163,184,.35)" stroke-width="3" stroke-linecap="round"/>`;
+            const scenes={
+            // Puxada alta: sentado, coxas travadas, barra larga descendo com os dois braços
+            pullv:`${floor}${bench(66,118,68)}<rect x="70" y="104" width="60" height="9" rx="4" fill="${dark}"/>${cable(100,8,100,34)}
+              <g class="mt-down">${bar(38,38,162,38,6)}<circle cx="38" cy="38" r="6" fill="${equip}"/><circle cx="162" cy="38" r="6" fill="${equip}"/>
+              ${limb('M86 66 L44 40')}${limb('M114 66 L156 40')}</g>
+              ${head(100,52)}${torso('M84 64 Q100 58 116 64 L113 108 Q100 114 87 108 Z')}
+              ${limb('M90 110 L76 128 L78 156',9)}${limb('M110 110 L124 128 L122 156',9)}`,
+            // Tríceps corda: em pé, polia alta, corda descendo, dois antebraços
+            triceps:`${floor}<circle cx="138" cy="18" r="9" fill="none" stroke="${equip}" stroke-width="4"/>${cable(138,18,122,52)}
+              ${head(92,36)}${torso('M76 50 Q92 44 108 50 L105 102 Q92 108 79 102 Z')}
+              ${limb('M84 104 L80 156',9)}${limb('M100 104 L104 156',9)}
+              ${limb('M82 60 L104 78')}${limb('M104 60 L112 78')}
+              <g class="mt-forearm">${limb('M104 78 L124 58')}${limb('M112 78 L128 62')}<path d="M122 52 L130 66 M130 52 L124 68" stroke="${equip}" stroke-width="5" stroke-linecap="round"/></g>`,
+            // Supino máquina: sentado encostado, duas pegadas empurrando
+            push:`${floor}${bench(52,116,60)}<rect x="48" y="52" width="10" height="70" rx="4" fill="${dark}"/>
+              ${head(78,44)}${torso('M64 58 Q80 52 94 60 L92 110 Q78 116 66 110 Z')}
+              ${limb('M74 112 L104 126 L106 156',9)}${limb('M88 112 L116 124 L120 156',9)}
+              <g class="mt-right">${limb('M88 68 L122 66')}${limb('M90 82 L122 84')}<rect x="122" y="56" width="8" height="40" rx="4" fill="${equip}"/></g>`,
+            // Crossover/voador: em pé, dois cabos fechando
+            fly:`${floor}<circle cx="26" cy="30" r="8" fill="none" stroke="${equip}" stroke-width="4"/><circle cx="174" cy="30" r="8" fill="none" stroke="${equip}" stroke-width="4"/>
+              ${head(100,42)}${torso('M84 56 Q100 50 116 56 L113 108 Q100 114 87 108 Z')}
+              ${limb('M90 110 L84 156',9)}${limb('M110 110 L118 156',9)}
+              <g class="mt-close-l">${cable(26,30,58,78)}${limb('M86 64 L58 80')}</g>
+              <g class="mt-close-r">${cable(174,30,142,78)}${limb('M114 64 L142 80')}</g>`,
+            // Remada: tronco inclinado / apoiado, barra/alças puxando
+            pullh:`${floor}${bench(118,104,52)}
+              <g class="mt-bob">${head(66,52)}${torso('M58 62 Q78 58 96 72 L104 100 Q86 108 70 96 Z')}
+              ${limb('M76 96 L66 156',9)}${limb('M92 100 L96 156',9)}
+              <g class="mt-pull">${limb('M84 74 L122 92')}${limb('M92 82 L126 100')}${bar(118,86,132,106,5)}</g></g>`,
+            // Desenvolvimento: sentado, duas pegadas subindo
+            overhead:`${floor}${bench(66,118,68)}<rect x="60" y="56" width="9" height="66" rx="4" fill="${dark}"/>
+              ${head(100,52)}${torso('M84 66 Q100 60 116 66 L113 112 Q100 118 87 112 Z')}
+              ${limb('M90 114 L78 132 L80 156',9)}${limb('M110 114 L122 132 L120 156',9)}
+              <g class="mt-up">${limb('M86 70 L62 46')}${limb('M114 70 L138 46')}<circle cx="60" cy="44" r="8" fill="${equip}"/><circle cx="140" cy="44" r="8" fill="${equip}"/></g>`,
+            // Elevação lateral: dois halteres subindo dos lados
+            lateral:`${floor}${head(100,38)}${torso('M84 52 Q100 46 116 52 L113 104 Q100 110 87 104 Z')}
+              ${limb('M90 106 L85 156',9)}${limb('M110 106 L115 156',9)}
+              <g class="mt-raise-l">${limb('M86 60 L58 92')}<circle cx="55" cy="96" r="9" fill="${equip}"/></g>
+              <g class="mt-raise-r">${limb('M114 60 L142 92')}<circle cx="145" cy="96" r="9" fill="${equip}"/></g>`,
+            // Rosca: dois halteres subindo, cotovelos parados
+            curl:`${floor}${bench(70,112,60)}
+              ${head(100,40)}${torso('M84 54 Q100 48 116 54 L113 106 Q100 112 87 106 Z')}
+              ${limb('M90 108 L78 128 L80 156',9)}${limb('M110 108 L122 128 L120 156',9)}
+              ${limb('M86 62 L76 92')}${limb('M114 62 L124 92')}
+              <g class="mt-curl-l">${limb('M76 92 L84 118')}<circle cx="86" cy="122" r="8" fill="${equip}"/></g>
+              <g class="mt-curl-r">${limb('M124 92 L116 118')}<circle cx="114" cy="122" r="8" fill="${equip}"/></g>`,
+            // Agachamento hack: plataforma inclinada, corpo descendo
+            squat:`${floor}<path d="M52 158 L128 60" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>${bar(40,150,104,150,6)}
+              <g class="mt-squat">${head(104,44)}${torso('M92 58 Q106 52 118 62 L112 104 Q98 108 88 98 Z')}
+              ${limb('M96 102 L78 128 L82 152',9)}${limb('M110 102 L98 130 L104 152',9)}
+              ${limb('M100 68 L82 88')}${limb('M112 70 L96 92')}</g>`,
+            // Stiff/elevação pélvica: dobradiça de quadril com barra
+            hinge:`${floor}
+              <g class="mt-hinge">${head(64,48)}${torso('M56 60 Q78 54 98 68 L104 98 Q84 106 68 92 Z')}
+              ${limb('M84 74 L104 108')}${limb('M94 80 L110 110')}${bar(96,112,122,112,6)}<circle cx="94" cy="112" r="10" fill="${equip}"/><circle cx="124" cy="112" r="10" fill="${equip}"/></g>
+              ${limb('M78 96 L72 156',9)}${limb('M96 100 L98 156',9)}`,
+            // Leg press: sentado empurrando plataforma
+            legpress:`${floor}<rect x="34" y="66" width="12" height="66" rx="5" fill="${dark}"/>${bench(40,126,64)}
+              ${head(66,62)}${torso('M54 76 Q70 70 84 80 L90 118 Q72 126 58 116 Z')}
+              <g class="mt-press">${limb('M84 112 L124 96 L152 104',10)}${limb('M88 122 L126 112 L152 118',10)}
+              <rect x="152" y="76" width="10" height="66" rx="4" fill="${equip}"/></g>`,
+            // Cadeira extensora: sentado, rolo subindo
+            legext:`${floor}${bench(56,108,62)}<rect x="50" y="50" width="10" height="62" rx="4" fill="${dark}"/>
+              ${head(84,42)}${torso('M70 56 Q86 50 100 58 L98 104 Q84 110 72 104 Z')}
+              ${limb('M80 106 L112 112',10)}${limb('M92 108 L118 118',10)}
+              <g class="mt-kick">${limb('M112 112 L116 146',9)}${limb('M118 118 L124 148',9)}<circle cx="122" cy="140" r="9" fill="${equip}"/></g>`,
+            // Flexora: sentado, rolo atrás do tornozelo puxando
+            legcurl:`${floor}${bench(56,108,62)}<rect x="50" y="50" width="10" height="62" rx="4" fill="${dark}"/>
+              ${head(84,42)}${torso('M70 56 Q86 50 100 58 L98 104 Q84 110 72 104 Z')}
+              ${limb('M80 106 L116 110',10)}${limb('M92 108 L120 116',10)}
+              <g class="mt-curl-leg">${limb('M116 110 L132 140',9)}<circle cx="134" cy="134" r="9" fill="${equip}"/></g>`,
+            // Panturrilha: ponta dos pés na borda subindo
+            calf:`${floor}<rect x="58" y="148" width="84" height="10" rx="3" fill="${dark}"/>
+              <g class="mt-calf">${head(100,34)}${torso('M84 48 Q100 42 116 48 L113 100 Q100 106 87 100 Z')}
+              ${limb('M86 58 L64 84')}${limb('M114 58 L136 84')}
+              ${limb('M90 102 L88 146',9)}${limb('M110 102 L112 146',9)}</g>`,
+            // Abdutora: sentado abrindo as pernas contra apoios
+            abduction:`${floor}${bench(64,114,72)}
+              ${head(100,44)}${torso('M84 58 Q100 52 116 58 L113 108 Q100 114 87 108 Z')}
+              <g class="mt-open-l">${limb('M90 110 L70 130 L68 154',10)}<rect x="56" y="118" width="10" height="34" rx="4" fill="${equip}"/></g>
+              <g class="mt-open-r">${limb('M110 110 L130 130 L132 154',10)}<rect x="134" y="118" width="10" height="34" rx="4" fill="${equip}"/></g>`,
+            // Core/infra: deitado elevando as pernas
+            core:`${floor}${bench(30,132,130)}
+              ${head(48,116)}${torso('M58 122 Q82 114 104 122 L102 136 Q78 140 60 134 Z')}
+              ${limb('M66 128 L44 140')}
+              <g class="mt-legs-up">${limb('M102 128 L148 118',9)}${limb('M102 136 L146 132',9)}</g>`
+            };
+            const scene=scenes[padrao]||scenes.push;
             return `<div style="background:var(--bg-input);border:1px solid var(--border-card);border-radius:14px;padding:10px;margin-bottom:12px;text-align:center">
-            <svg viewBox="0 0 120 190" width="150" height="190" role="img" aria-label="Animação do movimento">
-            <style>@keyframes mtMove{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(18deg)}}.mt-limb{transform-origin:60px 62px;animation:mtMove 2.2s ease-in-out infinite}@keyframes mtGlow{0%,100%{opacity:.55}50%{opacity:1}}.mt-target{animation:mtGlow 2.2s ease-in-out infinite}</style>
-            <circle cx="60" cy="24" r="12" fill="rgba(148,163,184,.6)"/>
-            <path class="mt-target" d="M42 44 Q60 36 78 44 L76 96 Q60 104 44 96 Z" fill="${color}"/>
-            <path d="M50 100 L44 168 M70 100 L76 168" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
-            <g class="mt-limb"><path d="${limb}" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="62" r="6" fill="#38bdf8" opacity="0"/></g>
-            </svg><div style="font-size:.72rem;color:var(--text-sub)">Animação do padrão de movimento · músculo alvo aceso: <b>${escHtml(group)}</b></div></div>`;
+            <svg viewBox="0 0 200 170" width="240" height="204" style="max-width:100%" role="img" aria-label="Animação do movimento">
+            <style>
+            @keyframes mtGlow{0%,100%{opacity:.6}50%{opacity:1}}.mt-target{animation:mtGlow 2.2s ease-in-out infinite}
+            @keyframes mtDown{0%,100%{transform:translateY(0)}50%{transform:translateY(26px)}}.mt-down{animation:mtDown 2.2s ease-in-out infinite}
+            @keyframes mtUp{0%,100%{transform:translateY(14px)}50%{transform:translateY(-12px)}}.mt-up{animation:mtUp 2.2s ease-in-out infinite}
+            @keyframes mtRight{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}.mt-right{animation:mtRight 2.2s ease-in-out infinite}
+            @keyframes mtFore{0%,100%{transform:rotate(0deg)}50%{transform:rotate(52deg)}}.mt-forearm{transform-origin:108px 78px;animation:mtFore 2.2s ease-in-out infinite}
+            @keyframes mtCloseL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-34deg)}}.mt-close-l{transform-origin:86px 64px;animation:mtCloseL 2.2s ease-in-out infinite}
+            @keyframes mtCloseR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(34deg)}}.mt-close-r{transform-origin:114px 64px;animation:mtCloseR 2.2s ease-in-out infinite}
+            @keyframes mtPull{0%,100%{transform:translateX(0)}50%{transform:translateX(-16px)}}.mt-pull{animation:mtPull 2.2s ease-in-out infinite}
+            @keyframes mtBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.mt-bob{animation:mtBob 2.2s ease-in-out infinite}
+            @keyframes mtRaiseL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(52deg)}}.mt-raise-l{transform-origin:86px 60px;animation:mtRaiseL 2.2s ease-in-out infinite}
+            @keyframes mtRaiseR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-52deg)}}.mt-raise-r{transform-origin:114px 60px;animation:mtRaiseR 2.2s ease-in-out infinite}
+            @keyframes mtCurlL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-96deg)}}.mt-curl-l{transform-origin:76px 92px;animation:mtCurlL 2.2s ease-in-out infinite}
+            @keyframes mtCurlR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(96deg)}}.mt-curl-r{transform-origin:124px 92px;animation:mtCurlR 2.2s ease-in-out infinite}
+            @keyframes mtSquat{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}.mt-squat{animation:mtSquat 2.2s ease-in-out infinite}
+            @keyframes mtHinge{0%,100%{transform:rotate(0deg)}50%{transform:rotate(14deg)}}.mt-hinge{transform-origin:88px 96px;animation:mtHinge 2.2s ease-in-out infinite}
+            @keyframes mtPress{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}.mt-press{animation:mtPress 2.2s ease-in-out infinite}
+            @keyframes mtKick{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-72deg)}}.mt-kick{transform-origin:114px 114px;animation:mtKick 2.2s ease-in-out infinite}
+            @keyframes mtCurlLeg{0%,100%{transform:rotate(0deg)}50%{transform:rotate(58deg)}}.mt-curl-leg{transform-origin:116px 110px;animation:mtCurlLeg 2.2s ease-in-out infinite}
+            @keyframes mtCalf{0%,100%{transform:translateY(6px)}50%{transform:translateY(-8px)}}.mt-calf{animation:mtCalf 2.2s ease-in-out infinite}
+            @keyframes mtOpenL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(18deg)}}.mt-open-l{transform-origin:90px 110px;animation:mtOpenL 2.2s ease-in-out infinite}
+            @keyframes mtOpenR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-18deg)}}.mt-open-r{transform-origin:110px 110px;animation:mtOpenR 2.2s ease-in-out infinite}
+            @keyframes mtLegsUp{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-38deg)}}.mt-legs-up{transform-origin:102px 130px;animation:mtLegsUp 2.2s ease-in-out infinite}
+            </style>
+            ${scene}
+            </svg><div style="font-size:.72rem;color:var(--text-sub)">Animação do movimento · músculo alvo aceso: <b>${escHtml(group)}</b></div></div>`;
         }
         function richTutorial(exId,fallback){
             const lib=exerciseLibrary[exId]; const t=TUTORIALS[exId];
@@ -2990,7 +3105,7 @@
             return tutorialAnimation(t.padrao,lib.group)+
             `<div class="region-detail" style="margin:0 0 12px"><b>Músculo alvo:</b> ${escHtml(t.alvo)} · região no mapa corporal: <b>${escHtml(lib.group)}</b> (${groupState(lib.group).label.toLowerCase()})</div>`+
             sec('Passo a passo',t.passos)+sec('Postura e pegada',t.postura)+
-            sec('Respiração','Expire na parte do esforço (empurrar/puxar/subir) e inspire na volta controlada. Não prenda a respiração por várias repetições.')+
+            sec('Respiração',t.resp+' Não prenda a respiração por várias repetições.')+
             sec('Erros comuns',t.erros)+sec('Segurança',t.seguranca+' Dor aguda é sinal para parar, não para forçar.');
         }
         const _openTutorialOld=openTutorialModal;
