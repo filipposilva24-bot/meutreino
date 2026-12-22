@@ -2,7 +2,7 @@
 // Actions (identidade OIDC verificada, sem segredo no repo) e 1x/dia as
 // 18h de Sao Paulo pelo cron da Vercel (Bearer CRON_SECRET, se configurado).
 // Envia no maximo 1 lembrete por aparelho por dia (lastSentDate).
-const { serverReady, verifyGithubOidc, listAllPushDevices, patchDevice, deleteDevice, sendPush, spNow, reminderDue } = require('../lib/pushServer');
+const { serverReady, verifyGithubOidc, listAllPushDevices, patchDevice, deleteDevice, sendPush, spNow, reminderDue, streakWarnDue } = require('../lib/pushServer');
 
 async function authorized(req) {
   const auth = String(req.headers.authorization || '');
@@ -21,6 +21,12 @@ module.exports = async (req, res) => {
     const devices = await listAllPushDevices();
     let sent = 0, due = 0;
     for (const d of devices) {
+      if (d.token && streakWarnDue(d, now)) {
+        const left = Math.max(1, Number(d.streak.goal) - Number(d.streak.doneDays || 0));
+        const r = await sendPush(d.token, 'Sua sequencia esta em risco', 'Faltam ' + left + ' dia(s) de treino para bater a meta da semana. Bora nao quebrar?');
+        if (r.ok) { sent++; await patchDevice(d.uid, d._id, { lastStreakWarnDate: now.date }).catch(() => {}); }
+        continue;
+      }
       if (!d.token || !reminderDue(d, now)) continue;
       due++;
       const r = await sendPush(d.token, 'Hora do treino', 'Hoje e dia de treino na sua ficha. Bora?');

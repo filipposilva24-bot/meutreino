@@ -203,6 +203,41 @@
         .nav-item.active { color: var(--accent-primary); }
         .nav-item.nutri-active { color: #8b5cf6; }
         .nav-item svg { width: 22px; height: 22px; stroke-width: 2; }
+
+        /* ===== Acabamento profissional + novas frentes (2026-12-21) ===== */
+        :root{--space:16px;--radius:16px;--warn:#f59e0b;--ok:#10b981;--bad:#ef4444;--neutral:#64748b}
+        body{padding:16px 14px 170px;line-height:1.45}
+        .app-container{max-width:520px}
+        .card-box,.exercise-card,.streak-card,.chart-card,.body-map-card,.meal-card,.chat-box,.measure-card,.report-item{border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+        .question-title{letter-spacing:-.01em}.question-sub{line-height:1.5;margin-bottom:14px}
+        button{min-height:40px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--text-highlight);outline-offset:2px}
+        .btn-primary,.save-btn{border-radius:14px}.btn-primary:active,.save-btn:active{transform:scale(.99)}
+        .empty-msg{border:1px dashed var(--border-card);border-radius:14px;background:rgba(255,255,255,.03);padding:24px 14px}
+        .section-title{font-size:1rem;font-weight:800;color:var(--text-title);margin:0 0 4px}
+        .section-sub{font-size:.82rem;color:var(--text-sub);margin:0 0 12px;line-height:1.5}
+        .feature-card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);padding:16px;margin-bottom:16px;backdrop-filter:blur(12px)}
+        .suggestion-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--bg-input);border:1px solid var(--border-card);border-radius:12px;padding:12px;margin-top:10px}
+        .suggestion-row p{margin:2px 0 0;font-size:.8rem;color:var(--text-sub);line-height:1.45}
+        .suggestion-actions{display:flex;gap:6px;flex-shrink:0}
+        .small-btn{border:1px solid var(--border-card);background:rgba(59,130,246,.16);color:var(--text-highlight);border-radius:10px;padding:8px 10px;font-size:.72rem;font-weight:800;cursor:pointer}
+        .small-btn.ghost{background:transparent;color:var(--text-sub)}
+        .small-btn.done{background:rgba(16,185,129,.18);border-color:var(--ok);color:var(--ok)}
+        .body-svg-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+        .body-figure{text-align:center}.body-figure figcaption{font-size:.72rem;font-weight:800;color:var(--text-sub);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+        .body-region{cursor:pointer;stroke:rgba(255,255,255,.35);stroke-width:1.2;transition:opacity .15s}
+        .body-region:hover,.body-region.selected{stroke:#fff;stroke-width:2.4}
+        .region-detail{background:var(--bg-input);border:1px solid var(--border-card);border-radius:12px;padding:12px;margin-top:12px;font-size:.85rem;line-height:1.55}
+        .region-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+        .region-chip{border:1px solid var(--border-card);background:var(--bg-input);color:var(--text-title);border-radius:999px;padding:7px 10px;font-size:.72rem;font-weight:800;cursor:pointer}
+        .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+        .photo-item{background:var(--bg-input);border:1px solid var(--border-card);border-radius:12px;overflow:hidden}
+        .photo-item img{width:100%;height:86px;object-fit:cover;display:block;background:#111827}
+        .photo-item div{padding:8px;font-size:.68rem;color:var(--text-sub);line-height:1.4}
+        .streak-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+        .streak-meta div{background:var(--bg-input);border:1px solid var(--border-card);border-radius:12px;padding:10px;font-size:.78rem;color:var(--text-sub);line-height:1.45}
+        .streak-meta b{color:var(--text-title)}
+        .goal-select{width:100%;margin-top:8px}
+        @media(max-width:420px){.photo-grid{grid-template-columns:repeat(2,1fr)}.suggestion-row{flex-direction:column}.suggestion-actions{width:100%}.suggestion-actions button{flex:1}.energy-chips{grid-template-columns:1fr 1fr 1fr}.set-row{grid-template-columns:40px 1fr 1fr 32px 32px 36px}}
     </style>
 </head>
 <body data-theme="blue">
@@ -442,6 +477,7 @@
                 </div>
             </div>
 
+            <div class="feature-card" id="autoAdjustCard" style="display:none"></div>
             <div class="day-select-wrapper" id="daySelectSection">
                 <select id="daySelect" class="day-select" onchange="renderActiveWorkout()"></select>
             </div>
@@ -541,7 +577,7 @@
             <div class="streak-card">
                 <div class="exercise-title" style="margin-bottom:4px; color: var(--text-highlight);">🔥 Frequência & Streak (Últimos Dias)</div>
                 <div class="question-sub" style="margin-bottom:10px;">Dias marcados com treino concluído na semana.</div>
-                <div class="streak-grid" id="streakGridContainer"></div>
+                <div class="streak-grid" id="streakGridContainer"></div><div id="streakMeta"></div>
             </div>
 
             <div class="chart-card">
@@ -560,11 +596,12 @@
                 <div class="body-legend">
                     <div class="legend-item"><div class="legend-dot" style="background:var(--danger);"></div>Fadiga / 0-24h</div>
                     <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div>Recuperando / 24-48h</div>
-                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-green);"></div>Pronto / >48h</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-green);"></div>Pronto / >48h</div><div class="legend-item"><div class="legend-dot" style="background:#64748b;"></div>Sem registro</div>
                 </div>
-                <div class="muscle-grid" id="muscleStatusGrid"></div>
+                <div id="muscleStatusGrid"></div><div id="bodyMapSuggestion"></div>
             </div>
             
+            <div class="feature-card"><div class="section-title">📸 Fotos que viram dado</div><p class="section-sub">Prato, equipamento e evolução num histórico só, com a análise registrada. Toque numa foto de evolução antiga e numa recente para comparar com IA.</p><div id="photoHistoryContainer"></div><button class="btn-primary btn-secondary" onclick="compareEvolutionPhotos()">COMPARAR EVOLUÇÃO COM IA</button><div id="evolutionCompareResult" style="margin-top:10px"></div></div>
             <div class="report-day-title">HISTÓRICO DE CARGAS & CALORIAS GASTAS</div>
             <div id="reportContainer"></div>
         </div>
@@ -600,6 +637,7 @@
                 <div id="measureError" role="alert" style="display:none; background:rgba(239,68,68,.15); border:1px solid var(--danger); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:.82rem; font-weight:700; margin-bottom:12px;"></div>
                 <button class="save-btn" onclick="saveBodyMeasures()" style="height: 44px; margin-top: 6px;">SALVAR MEDIDAS</button>
             </div>
+            <div class="feature-card"><div class="section-title">📷 Foto de evolução</div><p class="section-sub">Guarde uma foto por mês, na mesma pose e luz. Ela entra no histórico de fotos do Relatório para comparar com IA. A foto fica salva neste aparelho e na sua conta sincronizada.</p><input type="file" id="evolutionPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleEvolutionPhoto(this)"><button class="btn-primary" onclick="document.getElementById('evolutionPhotoInput').click()">ADICIONAR FOTO DE EVOLUÇÃO</button></div>
             <div class="report-day-title">HISTÓRICO CORPORAL</div>
             <div id="bodyHistoryContainer"></div>
         </div>
@@ -616,7 +654,7 @@
                     <button class="btn-primary btn-secondary" style="width: auto; height: 38px; padding: 0 12px; margin: 0; font-size: 0.8rem;" onclick="switchRole('aluno')">🏋️ MODO ALUNO</button>
                 </div>
                 
-                <div id="studentsListContainer" style="margin-top: 16px;">
+                <div id="personalCloudStatus" class="section-sub"></div><div id="studentsListContainer" style="margin-top: 16px;">
                     <!-- Lista de alunos cadastrados dinâmica -->
                 </div>
             </div>
@@ -1297,6 +1335,7 @@
                 document.getElementById('photoResProt').innerText = data.prot + 'g';
                 document.getElementById('photoResCarb').innerText = data.carb + 'g';
                 desc.innerText = (kind === 'barcode' ? '📷 ' : '📸 ') + data.description + ' (estimativa da IA)';
+                if (typeof recordPhotoHistory==='function') recordPhotoHistory(kind==='barcode'?'produto':'prato', dataUrl, data.description, {kcal:data.kcal,prot:data.prot,carb:data.carb});
             } catch (e) {
                 document.getElementById('photoResKcal').innerText = "—";
                 document.getElementById('photoResProt').innerText = "—";
@@ -1420,6 +1459,7 @@
                     renderAparelhoSection('🔧 Regulagem', data.regulagem) +
                     renderAparelhoSection('🧍 Postura na foto', data.postura) +
                     renderAparelhoSection('✅ Ajuste antes de começar', data.ajustes) +
+                    (typeof recordPhotoHistory==='function' ? (recordPhotoHistory('equipamento', dataUrl, (aparelhoContextoAtual&&aparelhoContextoAtual.exercicio?aparelhoContextoAtual.exercicio+': ':'')+data.aparelho, {bateComFicha:data.bateComFicha}), '') : '') +
                     `<div style="font-size:.78rem; color:var(--text-sub);">Confiança da análise: ${escapeHtmlAparelho(data.confianca)}. Foto analisada e descartada, nada ficou salvo.</div>`;
             } catch (e) {
                 result.innerHTML = '<div class="aparelho-verdict" style="background:rgba(239,68,68,.15); color:#fca5a5;">Não consegui ler essa foto neste aparelho. Tenta tirar outra foto (JPG) — seu treino e suas cargas continuam intactos.</div>';
@@ -1561,7 +1601,7 @@
             switchRole(isPersonal ? 'aluno' : 'personal');
         }
 
-        function startFlowAfterAuth() {
+        function startFlowAfterAuth() { setTimeout(function(){ if(typeof syncPersonalCloudOnLogin==='function') syncPersonalCloudOnLogin(); }, 2500);
             document.getElementById('authView').style.display = 'none';
             document.getElementById('badgeStatus').innerText = (currentUser.name || currentUser.email.split('@')[0]).toUpperCase();
             
@@ -1732,7 +1772,7 @@
             });
 
             if (tab === 'workout') renderActiveWorkout();
-            if (tab === 'report') { renderReport(); renderBodyMap(); renderStreakCalendar(); renderWeightChart(); }
+            if (tab === 'report') { renderReport(); renderBodyMap(); renderStreakCalendar(); renderWeightChart(); renderPhotoHistory(); }
             if (tab === 'compare') renderComparison();
             if (tab === 'body') renderBodyHistory();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1756,7 +1796,7 @@
             localStorage.setItem(storageKey, val);
         }
 
-        function renderActiveWorkout() {
+        function renderActiveWorkout() { if (typeof renderAutoAdjust === 'function') renderAutoAdjust();
             const dayKey = document.getElementById('daySelect').value;
             const container = document.getElementById('activeWorkoutContainer');
             container.innerHTML = '';
@@ -1786,7 +1826,9 @@
                     if (energyMode === 'low' && effectiveSets > 2) effectiveSets -= 1;
                 }
 
-                let historyHTML = (!isWarmupPhase && lastData.maxKg) ? `<div class="history-badge">Meta Anterior: ${lastData.maxKg}kg${lastData.maxReps ? ` (${lastData.maxReps} reps)` : ''}</div>` : '';
+                const autoLoad = (!isWarmupPhase && typeof appliedAutoLoad==='function') ? appliedAutoLoad(ex.id) : null;
+                let historyHTML = autoLoad ? `<div class="history-badge" style="background:rgba(59,130,246,.2);color:var(--text-highlight)">🎯 Meta de hoje sugerida: ${autoLoad}kg</div>` : '';
+                historyHTML += (!isWarmupPhase && lastData.maxKg) ? `<div class="history-badge">Meta Anterior: ${lastData.maxKg}kg${lastData.maxReps ? ` (${lastData.maxReps} reps)` : ''}</div>` : '';
                 let setsHTML = '';
                 
                 for (let i = 1; i <= effectiveSets; i++) {
@@ -1942,44 +1984,9 @@
             }
         }
 
-        function renderBodyMap() {
-            const container = document.getElementById('muscleStatusGrid');
-            const groups = ["Peito", "Costas", "Ombros", "Braços", "Pernas", "Core"];
-            const now = Date.now();
-            let html = '';
+        function renderBodyMap() { return renderBodyMapSvg(); }
 
-            groups.forEach(group => {
-                const lastTrainedTimestamp = parseInt(localStorage.getItem(`muscle_trained_${currentUser.email}_${group}`)) || 0;
-                const hoursPassed = lastTrainedTimestamp ? (now - lastTrainedTimestamp) / (1000 * 60 * 60) : 999;
-
-                let statusColor = "var(--accent-green)";
-                let statusText = "🟢 100% Pronto";
-                let boxBg = "rgba(16, 185, 129, 0.15)";
-                let borderColor = "var(--accent-green)";
-
-                if (hoursPassed < 24) {
-                    statusColor = "var(--danger)";
-                    statusText = "🔴 Fadiga / Alvo Recente";
-                    boxBg = "rgba(239, 68, 68, 0.15)";
-                    borderColor = "var(--danger)";
-                } else if (hoursPassed < 48) {
-                    statusColor = "#f59e0b";
-                    statusText = "🟡 Recuperando (" + Math.round(hoursPassed) + "h)";
-                    boxBg = "rgba(245, 158, 11, 0.15)";
-                    borderColor = "#f59e0b";
-                }
-
-                html += `
-                    <div class="muscle-status-box" style="background: ${boxBg}; border-color: ${borderColor};">
-                        <div class="muscle-name">${group}</div>
-                        <div class="muscle-state-txt" style="color: ${statusColor};">${statusText}</div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function renderStreakCalendar() {
+        function renderStreakCalendarOld() {
             const container = document.getElementById('streakGridContainer');
             if(!container) return;
             const history = JSON.parse(localStorage.getItem(`history_${currentUser.email}`)) || [];
@@ -2574,6 +2581,7 @@
             renderActiveWorkout();
             clearSessionInputsVisual();
             closeTimer();
+            if (typeof afterWorkoutSaved==='function') afterWorkoutSaved();
             renderReport();
             renderComparison();
             renderStreakCalendar();
@@ -2748,6 +2756,250 @@
             container.innerHTML = html;
         }
 
+        /* ===== Mapa corporal, ajuste automático, fotos, streak, personal nuvem, tutoriais (2026-12-21) ===== */
+        const BODY_GROUPS = ["Peito","Costas","Ombros","Braços","Pernas","Core"];
+        let selectedBodyRegion = null;
+        function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        function groupState(group){
+            const ts=parseInt(localStorage.getItem(`muscle_trained_${currentUser.email}_${group}`))||0;
+            if(!ts) return {group,ts:0,hours:null,level:'sem',label:'Sem registro',color:'#64748b',fill:'rgba(100,116,139,.55)'};
+            const hours=(Date.now()-ts)/3600000;
+            if(hours<24) return {group,ts,hours,level:'vermelho',label:'Moído / fadiga',color:'var(--danger)',fill:'rgba(239,68,68,.85)'};
+            if(hours<48) return {group,ts,hours,level:'amarelo',label:'Recuperando',color:'var(--warn)',fill:'rgba(245,158,11,.85)'};
+            return {group,ts,hours,level:'verde',label:'Descansado / pronto',color:'var(--ok)',fill:'rgba(16,185,129,.8)'};
+        }
+        function exercisesForGroup(group){
+            const seen={}; const out=[];
+            Object.keys(generatedWorkouts||{}).forEach(day=>{(generatedWorkouts[day]||[]).forEach(ex=>{if(ex.group===group&&!seen[ex.id]){seen[ex.id]=1;out.push(localStorage.getItem(`custom_name_${ex.id}`)||ex.name);}});});
+            const hist=sortedHistory().slice().reverse();
+            for(const h of hist){ if(h.loads){ const names=Object.values(h.loads).map(l=>l.name).filter(n=>out.includes(n)); if(names.length) return {last:names,all:out,when:h}; } }
+            return {last:[],all:out,when:null};
+        }
+        function bodySvg(view,states){
+            const f=g=>states[g].fill, sel=g=>selectedBodyRegion===g?' selected':'';
+            const head='<circle cx="60" cy="18" r="11" fill="rgba(148,163,184,.5)" stroke="rgba(255,255,255,.35)"/>';
+            if(view==='frente') return `<svg viewBox="0 0 120 230" width="100%" height="230" role="img" aria-label="Corpo frente">${head}
+            <path class="body-region${sel('Ombros')}" data-region="Ombros" onclick="selectBodyRegion('Ombros')" fill="${f('Ombros')}" d="M32 38 Q60 28 88 38 L92 52 Q60 44 28 52 Z"/>
+            <path class="body-region${sel('Peito')}" data-region="Peito" onclick="selectBodyRegion('Peito')" fill="${f('Peito')}" d="M34 52 Q60 44 86 52 L84 82 Q60 90 36 82 Z"/>
+            <path class="body-region${sel('Core')}" data-region="Core" onclick="selectBodyRegion('Core')" fill="${f('Core')}" d="M38 84 Q60 92 82 84 L80 116 Q60 122 40 116 Z"/>
+            <path class="body-region${sel('Braços')}" data-region="Braços" onclick="selectBodyRegion('Braços')" fill="${f('Braços')}" d="M28 48 L18 112 Q16 124 24 124 Q30 124 31 112 L36 62 Z M92 48 L102 112 Q104 124 96 124 Q90 124 89 112 L84 62 Z"/>
+            <path class="body-region${sel('Pernas')}" data-region="Pernas" onclick="selectBodyRegion('Pernas')" fill="${f('Pernas')}" d="M40 118 L58 118 L56 214 Q55 222 47 222 Q40 222 40 212 Z M62 118 L80 118 L80 212 Q80 222 73 222 Q65 222 64 214 Z"/></svg>`;
+            return `<svg viewBox="0 0 120 230" width="100%" height="230" role="img" aria-label="Corpo costas">${head}
+            <path class="body-region${sel('Ombros')}" data-region="Ombros" onclick="selectBodyRegion('Ombros')" fill="${f('Ombros')}" d="M32 38 Q60 28 88 38 L92 52 Q60 44 28 52 Z"/>
+            <path class="body-region${sel('Costas')}" data-region="Costas" onclick="selectBodyRegion('Costas')" fill="${f('Costas')}" d="M34 52 Q60 44 86 52 L82 116 Q60 124 38 116 Z"/>
+            <path class="body-region${sel('Braços')}" data-region="Braços" onclick="selectBodyRegion('Braços')" fill="${f('Braços')}" d="M28 48 L18 112 Q16 124 24 124 Q30 124 31 112 L36 62 Z M92 48 L102 112 Q104 124 96 124 Q90 124 89 112 L84 62 Z"/>
+            <path class="body-region${sel('Pernas')}" data-region="Pernas" onclick="selectBodyRegion('Pernas')" fill="${f('Pernas')}" d="M40 118 L58 118 L56 214 Q55 222 47 222 Q40 222 40 212 Z M62 118 L80 118 L80 212 Q80 222 73 222 Q65 222 64 214 Z"/></svg>`;
+        }
+        function selectBodyRegion(group){selectedBodyRegion=group;renderBodyMap();}
+        function renderBodyMapSvg(){
+            const c=document.getElementById('muscleStatusGrid'); if(!c||!currentUser) return;
+            const states={}; BODY_GROUPS.forEach(g=>states[g]=groupState(g));
+            if(!selectedBodyRegion) selectedBodyRegion=BODY_GROUPS.find(g=>states[g].level==='vermelho')||'Peito';
+            const st=states[selectedBodyRegion], ex=exercisesForGroup(selectedBodyRegion);
+            const when=st.ts?fmtDateTime(st.ts):'nenhum treino registrado desta região';
+            const remain=st.level==='vermelho'||st.level==='amarelo'?`Faltam cerca de <b>${Math.max(0,Math.ceil(48-st.hours))}h</b> para completar 48h de recuperação.`:(st.level==='verde'?'Recuperação completa pela regra de 48h do app.':'Sem dado: a região aparece neutra, não verde, até você treinar e marcar séries dela.');
+            c.innerHTML=`<div class="body-svg-wrap"><figure class="body-figure">${bodySvg('frente',states)}<figcaption>Frente</figcaption></figure><figure class="body-figure">${bodySvg('costas',states)}<figcaption>Costas</figcaption></figure></div>
+            <div class="region-chips">${BODY_GROUPS.map(g=>`<button class="region-chip" onclick="selectBodyRegion('${g}')">${g}: ${states[g].label}</button>`).join('')}</div>
+            <div class="region-detail"><b style="color:${st.color}">${selectedBodyRegion} — ${st.label}</b><br>Último treino: ${when}.<br>${remain}<br>${ex.last.length?`Exercícios do último registro: ${escHtml(ex.last.join(', '))}.`:(ex.all.length?`Exercícios da sua ficha nesta região: ${escHtml(ex.all.join(', '))}.`:'Nenhum exercício desta região na ficha atual.')}</div>`;
+            renderBodyMapSuggestion(states);
+        }
+        function dayGroups(day){return [...new Set((generatedWorkouts[day]||[]).map(e=>e.group))];}
+        function renderBodyMapSuggestion(states){
+            const el=document.getElementById('bodyMapSuggestion'); if(!el) return;
+            const sel=document.getElementById('daySelect'); const day=sel?sel.value:Object.keys(generatedWorkouts)[0];
+            const red=dayGroups(day).filter(g=>states[g]&&states[g].level==='vermelho');
+            if(!red.length){el.innerHTML='';return;}
+            const alt=Object.keys(generatedWorkouts).filter(d=>d!==day).map(d=>({d,red:dayGroups(d).filter(g=>states[g].level==='vermelho').length})).sort((a,b)=>a.red-b.red)[0];
+            el.innerHTML=`<div class="region-detail" style="border-color:var(--danger)">⚠️ <b>${escHtml(day)}</b> pega ${escHtml(red.join(', '))}, ainda em fadiga.${alt&&alt.red<red.length?` Sugestão: trocar a ordem e fazer <b>${escHtml(alt.d)}</b> hoje. <button class="small-btn" onclick="switchWorkoutDay('${escHtml(alt.d)}')">Trocar para ${escHtml(alt.d)}</button>`:''}</div>`;
+        }
+        function switchWorkoutDay(day){const s=document.getElementById('daySelect');if(s){s.value=day;switchTab('workout');renderActiveWorkout();showToast('Ficha trocada para '+day+'. Nada foi apagado.');}}
+        /* Ajuste automático */
+        function repRange(reps){const m=String(reps||'').match(/(\d+)\s*[-–]\s*(\d+)/);return m?[+m[1],+m[2]]:[8,12];}
+        function autoSuggestions(){
+            if(!currentUser) return [];
+            const hist=sortedHistory(), out=[], dismissed=JSON.parse(localStorage.getItem(`auto_dismissed_${currentUser.email}`)||'[]');
+            const daySel=document.getElementById('daySelect'); const day=daySel?daySel.value:Object.keys(generatedWorkouts)[0];
+            (generatedWorkouts[day]||[]).forEach(ex=>{
+                const sessions=hist.filter(h=>h.loads&&h.loads[ex.id]).map(h=>h.loads[ex.id]);
+                if(!sessions.length) return;
+                const last=sessions[sessions.length-1],[lo,hi]=repRange(ex.reps);
+                if(last.maxReps>=hi&&last.maxKg>0){const inc=ex.group==='Pernas'?5:2.5;out.push({id:'load_'+ex.id+'_'+last.maxKg,type:'load',exId:ex.id,title:`Subir carga: ${last.name}`,text:`Você fechou ${last.maxKg}kg × ${last.maxReps}, topo da faixa ${ex.reps}. Meta sugerida: ${last.maxKg+inc}kg.`,value:last.maxKg+inc});}
+                else if(sessions.length>=3&&sessions.slice(-3).every(s=>s.maxKg===last.maxKg)&&last.maxReps<lo&&(ex.options||[]).length>1){const alt=ex.options.find(o=>o!==ex.name);if(alt)out.push({id:'swap_'+ex.id+'_'+last.maxKg,type:'swap',exId:ex.id,title:`Travou: ${last.name}`,text:`Mesma carga (${last.maxKg}kg) em 3 treinos e reps abaixo da faixa. Trocar por ${alt} pode destravar.`,value:alt});}
+            });
+            const red=dayGroups(day).filter(g=>groupState(g).level==='vermelho');
+            if((energyMode!=='100'||red.length)&&energyMode!=='low') out.push({id:'volume_'+day+'_'+new Date().toDateString(),type:'volume',title:'Dia quebrado: cortar volume',text:(red.length?red.join(', ')+' em fadiga. ':'Energia baixa hoje. ')+'Modo Economia tira 1 série por exercício, só hoje.',value:'low'});
+            return out.filter(s=>!dismissed.includes(s.id));
+        }
+        function appliedAutoLoad(exId){const v=parseFloat(localStorage.getItem(`auto_load_${currentUser.email}_${exId}`));return v>0?v:null;}
+        function renderAutoAdjust(){
+            const c=document.getElementById('autoAdjustCard'); if(!c||!currentUser||isWarmupPhase){if(c)c.style.display='none';return;}
+            const list=autoSuggestions();
+            if(!list.length){c.style.display='none';c.innerHTML='';return;}
+            c.style.display='block';
+            c.innerHTML=`<div class="section-title">🤖 Treino ajustado para hoje</div><p class="section-sub">Sugestões do seu último treino, cargas e cansaço. Você aprova ou dispensa; histórico nunca é apagado.</p>`+
+            list.map(s=>{const applied=s.type==='load'&&appliedAutoLoad(s.exId)===s.value;return `<div class="suggestion-row"><div><b>${escHtml(s.title)}</b><p>${escHtml(s.text)}</p></div><div class="suggestion-actions"><button class="small-btn ${applied?'done':''}" onclick="applyAutoSuggestion('${s.id}')">${applied?'Aplicado ✓':'Aplicar'}</button><button class="small-btn ghost" onclick="dismissAutoSuggestion('${s.id}')">${applied?'Desfazer':'Dispensar'}</button></div></div>`;}).join('');
+            window.__autoSuggestions=list;
+        }
+        function applyAutoSuggestion(id){const s=(window.__autoSuggestions||[]).find(x=>x.id===id);if(!s)return;
+            if(s.type==='load')localStorage.setItem(`auto_load_${currentUser.email}_${s.exId}`,s.value);
+            if(s.type==='swap')localStorage.setItem(`custom_name_${s.exId}`,s.value);
+            if(s.type==='volume')setEnergyMode('low');
+            showToast('Sugestão aplicada. Dá para desfazer no cartão.');renderActiveWorkout();}
+        function dismissAutoSuggestion(id){const s=(window.__autoSuggestions||[]).find(x=>x.id===id);
+            if(s&&s.type==='load'&&appliedAutoLoad(s.exId)===s.value)localStorage.removeItem(`auto_load_${currentUser.email}_${s.exId}`);
+            const d=JSON.parse(localStorage.getItem(`auto_dismissed_${currentUser.email}`)||'[]');if(!d.includes(id))d.push(id);localStorage.setItem(`auto_dismissed_${currentUser.email}`,JSON.stringify(d.slice(-50)));
+            renderActiveWorkout();}
+        /* Fotos que viram dado */
+        function photoHistory(){try{return JSON.parse(localStorage.getItem(`photo_history_${currentUser.email}`)||'[]');}catch(e){return[];}}
+        async function thumbDataUrl(dataUrl){try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=dataUrl;});const scale=Math.min(1,360/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72);}catch(e){return '';}}
+        async function recordPhotoHistory(type,dataUrl,summary,extra){
+            if(!currentUser||!dataUrl)return; const thumb=await thumbDataUrl(dataUrl); if(!thumb)return;
+            const list=photoHistory(); list.push({id:Date.now(),ts:Date.now(),type,thumb,summary:String(summary||'').slice(0,240),extra:extra||{}});
+            try{localStorage.setItem(`photo_history_${currentUser.email}`,JSON.stringify(list.slice(-30)));}catch(e){localStorage.setItem(`photo_history_${currentUser.email}`,JSON.stringify(list.slice(-10)));}
+            renderPhotoHistory();
+        }
+        let selectedEvolution=[];
+        function renderPhotoHistory(){
+            const c=document.getElementById('photoHistoryContainer'); if(!c||!currentUser)return;
+            const list=photoHistory().slice().reverse();
+            if(!list.length){c.innerHTML='<div class="empty-msg">Nenhuma foto registrada ainda. Fotografe um prato, confira um aparelho ou adicione foto de evolução em Medidas.</div>';return;}
+            const label={prato:'🍽️ Prato',produto:'📷 Produto',equipamento:'🏋️ Equipamento',evolucao:'📷 Evolução'};
+            c.innerHTML='<div class="photo-grid">'+list.map(p=>`<div class="photo-item" ${p.type==='evolucao'?`onclick="toggleEvolutionSelect(${p.id})" style="cursor:pointer;${selectedEvolution.includes(p.id)?'outline:2px solid var(--ok)':''}"`:''}><img src="${p.thumb}" alt="${label[p.type]||p.type}"><div><b>${label[p.type]||p.type}</b> · ${new Date(p.ts).toLocaleDateString('pt-BR')}<br>${escHtml(p.summary)}${p.extra&&p.extra.kcal?`<br>${p.extra.kcal} kcal · ${p.extra.prot}g prot`:''}</div></div>`).join('')+'</div>';
+        }
+        function toggleEvolutionSelect(id){selectedEvolution=selectedEvolution.includes(id)?selectedEvolution.filter(x=>x!==id):[...selectedEvolution,id].slice(-2);renderPhotoHistory();}
+        async function handleEvolutionPhoto(input){const f=input.files&&input.files[0];input.value='';if(!f)return;try{const d=await compressAparelhoImage(f);await recordPhotoHistory('evolucao',d,'Foto de evolução registrada.');showToast('Foto de evolução salva no histórico.');}catch(e){showToast('Não consegui ler essa foto.',true);}}
+        async function compareEvolutionPhotos(){
+            const out=document.getElementById('evolutionCompareResult'); const ev=photoHistory().filter(p=>p.type==='evolucao');
+            let pair=selectedEvolution.map(id=>ev.find(p=>p.id===id)).filter(Boolean);
+            if(pair.length<2) pair=ev.slice(-2);
+            if(pair.length<2){out.innerHTML='<div class="empty-msg">Preciso de 2 fotos de evolução. Adicione em Medidas, uma por mês, e volte aqui.</div>';return;}
+            pair.sort((a,b)=>a.ts-b.ts); out.innerHTML='<div class="region-detail">Comparando com IA…</div>';
+            try{const r=await fetch('/api/nutri',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'evolucao',images:[pair[0].thumb,pair[1].thumb],dates:[new Date(pair[0].ts).toLocaleDateString('pt-BR'),new Date(pair[1].ts).toLocaleDateString('pt-BR')]})});
+            const d=await r.json().catch(()=>({})); if(!r.ok||!d.ok)throw new Error(d.error||'ia');
+            out.innerHTML=`<div class="region-detail"><b>Comparação ${escHtml(pair[0].ts?new Date(pair[0].ts).toLocaleDateString('pt-BR'):'')} → ${escHtml(new Date(pair[1].ts).toLocaleDateString('pt-BR'))}</b><br>${escHtml(d.reply)}<br><span style="color:var(--text-sub)">Leitura visual da IA sobre miniaturas; luz, pose e ângulo mudam o resultado. Não é avaliação médica.</span></div>`;
+            }catch(e){out.innerHTML='<div class="empty-msg">A IA não conseguiu comparar agora. Suas fotos seguem salvas; tente de novo depois.</div>';}
+        }
+        /* Streak com consequência */
+        function weekGoal(){return parseInt(localStorage.getItem(`week_goal_${currentUser.email}`))||Math.min(5,Math.max(3,Object.keys(generatedWorkouts||{}).length||3));}
+        function setWeekGoal(v){localStorage.setItem(`week_goal_${currentUser.email}`,v);renderStreakCalendar();syncStreakPushMeta();}
+        function weekStats(offsetWeeks){
+            const now=new Date(); const monday=new Date(now); const dow=(now.getDay()+6)%7; monday.setDate(now.getDate()-dow-(offsetWeeks||0)*7); monday.setHours(0,0,0,0);
+            const end=new Date(monday); end.setDate(monday.getDate()+7);
+            const hist=sortedHistory().filter(h=>h.ts>=monday.getTime()&&h.ts<end.getTime());
+            return {monday,end,hist,days:new Set(hist.map(h=>new Date(h.ts).toDateString())).size};
+        }
+        function currentStreakWeeks(){let s=0;for(let i=0;i<52;i++){const w=weekStats(i);if(w.days>=weekGoal())s++;else if(i===0)continue;else break;}return s;}
+        function renderStreakMeta(){
+            const c=document.getElementById('streakMeta'); if(!c||!currentUser)return;
+            const goal=weekGoal(),w=weekStats(0),prev=weekStats(1),streak=currentStreakWeeks();
+            const left=Math.max(0,goal-w.days), daysLeft=7-((new Date().getDay()+6)%7)- (w.hist.some(h=>new Date(h.ts).toDateString()===new Date().toDateString())?0:0);
+            const prs={}; sortedHistory().forEach(h=>{if(h.loads)Object.entries(h.loads).forEach(([id,l])=>{if(!prs[id]||l.maxKg>prs[id].maxKg)prs[id]=l;});});
+            const sunday=new Date().getDay()===0;
+            c.innerHTML=`<div class="streak-meta"><div>Meta da semana<br><b>${w.days} de ${goal} dias</b>${left?` · faltam ${left}`:' · meta batida 🎉'}<select class="swap-select goal-select" onchange="setWeekGoal(this.value)">${[2,3,4,5,6].map(n=>`<option value="${n}" ${n===goal?'selected':''}>Meta: ${n}x por semana</option>`).join('')}</select></div>
+            <div>Sequência<br><b>${streak} semana(s)</b> batendo a meta${left&&daysLeft<=left+1?'<br><span style="color:var(--warn)">⚠️ Risco de quebrar: treine nos próximos dias.</span>':''}</div></div>
+            ${sunday||prev.hist.length?`<div class="region-detail"><b>📅 Resumo da semana${sunday?' (domingo)':''}</b><br>Esta semana: ${w.hist.length} treino(s), ${w.days} dia(s). Semana passada: ${prev.hist.length} treino(s), ${prev.days} dia(s).${Object.keys(prs).length?`<br>Maiores cargas registradas: ${Object.values(prs).slice(0,4).map(l=>escHtml(l.name)+' '+l.maxKg+'kg').join(' · ')}`:''}</div>`:''}`;
+        }
+        const _renderStreakOld=renderStreakCalendarOld;
+        renderStreakCalendar=function(){_renderStreakOld();renderStreakMeta();};
+        function syncStreakPushMeta(){
+            const u=window.__meutreinoCloudUser&&window.__meutreinoCloudUser(); if(!u||!window.__meutreinoSavePushDevice)return;
+            const deviceId=localStorage.getItem('push_device_id'); if(!deviceId)return;
+            const w=weekStats(0);
+            window.__meutreinoSavePushDevice(deviceId,{streak:{goal:weekGoal(),doneDays:w.days,weekStart:w.monday.toISOString().slice(0,10),updatedAt:Date.now()}}).catch(()=>{});
+        }
+        function afterWorkoutSaved(){renderStreakCalendar();renderBodyMap();syncStreakPushMeta();postStudentProgressCloud();}
+        /* Personal na nuvem (via servidor, regras por usuário) */
+        async function personalApi(action,payload){
+            const u=window.__meutreinoCloudUser&&window.__meutreinoCloudUser(); if(!u)throw new Error('sem_login_nuvem');
+            const token=await u.getIdToken();
+            const r=await fetch('/api/personal',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(Object.assign({action},payload||{}))});
+            const d=await r.json().catch(()=>({})); if(!r.ok||!d.ok)throw new Error(d.error||'personal_indisponivel'); return d;
+        }
+        async function publishStudentCloud(studentEmail){
+            const status=document.getElementById('personalCloudStatus');
+            try{const workout=localStorage.getItem(`workout_${studentEmail}`)||'{}';
+                await personalApi('publish',{studentEmail,workout,studentName:localStorage.getItem(`user_name_${studentEmail}`)||''});
+                if(status)status.textContent='☁️ Ficha enviada para a nuvem: o aluno recebe no celular dele ao entrar com o e-mail cadastrado.';
+            }catch(e){if(status)status.textContent='Ficha salva neste aparelho. Para o aluno receber no celular, entre na nuvem como personal e salve de novo.';}
+        }
+        async function syncPersonalCloudOnLogin(){
+            if(!currentUser)return;
+            try{const d=await personalApi('fetchMine',{});
+                if(d.link&&d.link.workout&&d.link.updatedAt>(parseInt(localStorage.getItem(`personal_cloud_seen_${currentUser.email}`))||0)){
+                    localStorage.setItem(`workout_${currentUser.email}`,d.link.workout);
+                    localStorage.setItem(`prescribed_by_${currentUser.email}`,d.link.personalEmail||'personal');
+                    localStorage.setItem(`personal_cloud_seen_${currentUser.email}`,d.link.updatedAt);
+                    generatedWorkouts=JSON.parse(d.link.workout); populateSelects(); renderActiveWorkout();
+                    showToast('📋 Ficha do seu personal atualizada pela nuvem.');
+                }
+            }catch(e){}
+            syncStreakPushMeta();
+        }
+        async function postStudentProgressCloud(){
+            if(!localStorage.getItem(`prescribed_by_${currentUser.email}`))return;
+            try{await personalApi('progress',{history:sortedHistory().slice(-30)});}catch(e){}
+        }
+        async function fetchStudentCloudProgress(studentEmail){
+            const el=document.getElementById('studentCloudProgress'); if(!el)return;
+            try{const d=await personalApi('studentProgress',{studentEmail});
+                const hist=(d.link&&d.link.progress)||[];
+                el.innerHTML=hist.length?`☁️ <b>Do celular do aluno:</b> ${hist.length} treino(s) sincronizado(s), último em ${escHtml(fmtDateTime(hist[hist.length-1].ts,hist[hist.length-1].date))} (${escHtml(hist[hist.length-1].day||'')}).`:'☁️ Nenhum treino sincronizado do celular do aluno ainda. Ele precisa entrar na nuvem com o e-mail cadastrado e finalizar um treino.';
+            }catch(e){el.textContent='Entre na nuvem como personal para ver os treinos do celular do aluno.';}
+        }
+        /* Tutoriais completos + animação por padrão de movimento */
+        const TUTORIALS={
+         supino_m:{alvo:'Peito (principal), ombros e tríceps',padrao:'push',passos:['Ajuste o banco para as pegadas ficarem na linha do meio do peito.','Escápulas juntas e para baixo, pés firmes no chão.','Empurre até quase esticar, sem travar os cotovelos.','Volte devagar até sentir alongar o peito, sem bater a máquina.'],postura:'Pegada um pouco mais larga que os ombros, punhos retos, cotovelos a cerca de 45° do tronco.',erros:'Subir os ombros para as orelhas; deixar os cotovelos muito abertos; usar impulso.',seguranca:'Se doer a frente do ombro, reduza a amplitude e a carga.'},
+         sup_inc_m:{alvo:'Peito superior, ombros e tríceps',padrao:'push',passos:['Banco inclinado por volta de 30°.','Pegadas na linha da parte alta do peito.','Empurre para cima e levemente para dentro.','Desça controlando até alongar, sem relaxar no fundo.'],postura:'Escápulas presas no banco, pés apoiados, punhos retos.',erros:'Inclinar demais e virar desenvolvimento; arquear a lombar para ajudar.',seguranca:'Ombro sensível: diminua a inclinação e a carga.'},
+         crossover:{alvo:'Peito',padrao:'fly',passos:['Polias na altura dos ombros ou um pouco acima.','Um pé à frente, tronco levemente inclinado.','Feche os braços como um abraço, cotovelos levemente flexionados e fixos.','Abra devagar até alongar o peito.'],postura:'Ombros para baixo, peito aberto, sem girar o tronco.',erros:'Dobrar e esticar o cotovelo (vira tríceps); usar o peso do corpo para puxar.',seguranca:'Não abra além do conforto do ombro.'},
+         remada_c:{alvo:'Costas, bíceps e posterior de ombro',padrao:'pullh',passos:['Pés na largura do quadril, joelhos levemente flexionados.','Incline o tronco a cerca de 45° empurrando o quadril para trás, coluna neutra.','Puxe a barra em direção ao umbigo, cotovelos para trás.','Desça controlando até os braços esticarem, sem arredondar as costas.'],postura:'Pegada pronada na largura dos ombros, abdômen firme.',erros:'Arredondar a lombar; balançar o tronco; puxar para o peito com os cotovelos abertos.',seguranca:'Dor lombar: troque pela remada apoiada e reduza a carga.'},
+         remada_apoiada:{alvo:'Costas e bíceps',padrao:'pullh',passos:['Ajuste o apoio para o peito ficar firme e os pés no chão.','Pegue as alças com os braços esticados.','Puxe os cotovelos para trás, apertando as escápulas.','Volte devagar sem tirar o peito do apoio.'],postura:'Peito colado no apoio o tempo todo, pescoço neutro.',erros:'Descolar o peito para roubar; encolher os ombros.',seguranca:'Boa opção quando a lombar está cansada.'},
+         puxada_a:{alvo:'Costas (dorsais) e bíceps',padrao:'pullv',passos:['Trave as coxas no apoio e pegue a barra aberta.','Peito aberto, leve inclinação para trás.','Puxe a barra até a parte alta do peito, cotovelos para baixo.','Suba controlando até alongar as costas.'],postura:'Pegada pronada mais larga que os ombros, ombros longe das orelhas.',erros:'Balançar o corpo; puxar atrás da nuca; encolher os ombros.',seguranca:'Nunca puxe atrás da nuca.'},
+         cruc_inv:{alvo:'Posterior de ombro e parte alta das costas',padrao:'fly',passos:['Polia na altura do rosto ou máquina de voador invertido.','Cotovelos levemente flexionados e fixos.','Abra os braços para trás apertando as escápulas.','Volte devagar sem deixar o peso bater.'],postura:'Tronco firme, pescoço neutro, ombros para baixo.',erros:'Usar impulso; transformar em remada dobrando o cotovelo.',seguranca:'Carga leve e controle valem mais que peso aqui.'},
+         desenv_m:{alvo:'Ombros e tríceps',padrao:'overhead',passos:['Banco com as pegadas na altura das orelhas.','Costas apoiadas, abdômen firme.','Empurre para cima até quase esticar os cotovelos.','Desça até a altura das orelhas, controlando.'],postura:'Punhos retos sobre os cotovelos, sem arquear a lombar.',erros:'Arquear as costas; descer rápido demais; travar os cotovelos com força.',seguranca:'Dor no ombro ao elevar: reduza amplitude e carga, ou troque o exercício.'},
+         elev_lat:{alvo:'Ombro lateral',padrao:'lateral',passos:['Halteres ou polia ao lado do corpo, cotovelo levemente flexionado.','Eleve liderando com o cotovelo até a altura do ombro.','Pause breve no topo.','Desça devagar, sem deixar cair.'],postura:'Tronco firme, sem balançar; mão um pouco abaixo do cotovelo.',erros:'Subir acima do ombro encolhendo o trapézio; usar impulso do tronco.',seguranca:'Carga leve: é exercício de precisão, não de força bruta.'},
+         tri_corda:{alvo:'Tríceps',padrao:'triceps',passos:['Polia alta, pegue a corda com pegada neutra.','Cotovelos colados ao lado do tronco.','Empurre para baixo até esticar, abrindo a corda no final.','Volte até o antebraço passar um pouco do paralelo, sem mover o cotovelo.'],postura:'Tronco levemente inclinado, ombros para baixo.',erros:'Mover os cotovelos para frente; usar o peso do corpo.',seguranca:'Cotovelo doendo: reduza a carga e confira a pegada.'},
+         tri_franc:{alvo:'Tríceps (cabeça longa)',padrao:'triceps',passos:['Polia ou halter acima da cabeça, cotovelos apontando para cima.','Desça atrás da cabeça flexionando só o cotovelo.','Estique empurrando para cima, sem abrir os cotovelos.','Controle a volta alongando o tríceps.'],postura:'Abdômen firme para não arquear a lombar, cotovelos próximos.',erros:'Abrir os cotovelos; arquear as costas; descer rápido.',seguranca:'Ombro ou cotovelo sensível: prefira a corda na polia.'},
+         rosca_inc:{alvo:'Bíceps',padrao:'curl',passos:['Banco inclinado a cerca de 45°, braços caídos para trás.','Suba o halter girando a palma para cima.','Aperte no topo sem mover o ombro.','Desça até quase esticar, controlando o alongamento.'],postura:'Ombros para trás no banco, cotovelos parados ao lado do corpo.',erros:'Balançar o tronco; deixar o cotovelo ir para frente no topo.',seguranca:'Alongamento forte no fundo: comece leve.'},
+         rosca_mart:{alvo:'Bíceps e braquial',padrao:'curl',passos:['Pegada neutra, palmas uma para a outra.','Cotovelos colados ao tronco.','Suba até a altura do peito apertando o braço.','Desça devagar até quase esticar.'],postura:'Tronco firme, punhos retos.',erros:'Balançar o corpo; mover os cotovelos para trás.',seguranca:'Sem dor no punho: mantenha a pegada neutra o tempo todo.'},
+         agach_hack:{alvo:'Pernas: quadríceps e glúteos',padrao:'squat',passos:['Costas apoiadas, pés na largura dos ombros na plataforma.','Destrave e desça controlando até cerca de 90° de joelho, ou onde mantém a postura.','Empurre a plataforma com o pé inteiro.','Suba sem travar os joelhos com força.'],postura:'Joelhos alinhados com a ponta dos pés, abdômen firme.',erros:'Joelhos caindo para dentro; calcanhar saindo da plataforma; descer rápido.',seguranca:'Use as travas de segurança e não desça além do conforto do joelho/lombar.'},
+         leg_press:{alvo:'Pernas: quadríceps, glúteos e posteriores',padrao:'legpress',passos:['Sente com a lombar e o quadril bem apoiados.','Pés na plataforma na largura dos ombros.','Desça até os joelhos chegarem perto do peito sem tirar o quadril do banco.','Empurre com o pé inteiro, sem travar os joelhos.'],postura:'Joelhos na linha dos pés, mãos nas alças, não nos joelhos.',erros:'Tirar o quadril do banco no fundo; empurrar só com a ponta do pé.',seguranca:'Confira as travas antes de soltar o peso.'},
+         stiff_smith:{alvo:'Posterior de coxa e glúteos',padrao:'hinge',passos:['Pés na largura do quadril, joelhos levemente flexionados e fixos.','Empurre o quadril para trás descendo a barra rente às pernas.','Desça até sentir alongar o posterior, coluna neutra.','Suba apertando os glúteos, sem hiperestender a lombar.'],postura:'Barra perto do corpo, peito aberto, olhar para frente/baixo.',erros:'Arredondar as costas; dobrar muito o joelho (vira agachamento); afastar a barra.',seguranca:'Alongamento não é dor: pare antes de perder a postura.'},
+         cad_ext:{alvo:'Quadríceps',padrao:'legext',passos:['Ajuste o encosto e o rolo logo acima do tornozelo.','Segure as alças e estique os joelhos.','Pause 1 segundo no topo apertando a coxa.','Volte devagar sem deixar o peso bater.'],postura:'Quadril colado no banco, ponta do pé para cima.',erros:'Chutar o peso; tirar o quadril do banco.',seguranca:'Joelho sensível: reduza a carga e a amplitude final.'},
+         cad_flexora:{alvo:'Posterior de coxa',padrao:'legcurl',passos:['Ajuste o rolo atrás do tornozelo e trave as coxas.','Flexione os joelhos puxando o rolo para baixo/atrás.','Aperte no final do movimento.','Volte controlando até quase esticar.'],postura:'Quadril firme no banco, sem arquear a lombar.',erros:'Usar impulso; soltar a volta rápido.',seguranca:'Cãibra no posterior: reduza a carga e alongue entre séries.'},
+         pant_pe:{alvo:'Panturrilhas',padrao:'calf',passos:['Apoie a ponta dos pés na borda, calcanhares livres.','Desça até alongar bem a panturrilha, pausa de 2 segundos.','Suba o mais alto que conseguir.','Pause no topo e repita sem quicar.'],postura:'Joelhos quase esticados, tronco firme, segure no apoio.',erros:'Quicar usando o tendão; amplitude curta e rápida.',seguranca:'Sem dor no tendão de Aquiles; amplitude confortável.'},
+         abducao_m:{alvo:'Glúteo médio e lateral do quadril',padrao:'abduction',passos:['Sente com as costas apoiadas e os joelhos nos apoios.','Abra as pernas empurrando com a lateral do quadril.','Pause breve aberto.','Feche devagar sem deixar bater.'],postura:'Tronco firme, sem girar o quadril.',erros:'Balançar o tronco; abrir rápido demais.',seguranca:'Amplitude confortável para o quadril.'},
+         elev_pelvica:{alvo:'Glúteos',padrao:'hinge',passos:['Costas apoiadas, pés firmes no chão na largura do quadril.','Empurre o quadril para cima apertando os glúteos.','Topo com joelhos a cerca de 90°, queixo recolhido.','Desça controlando sem relaxar totalmente.'],postura:'Costelas para baixo, sem hiperestender a lombar no topo.',erros:'Empurrar com a lombar; pés longe demais pegando posterior.',seguranca:'Desconforto lombar: reduza a amplitude e confira a posição dos pés.'},
+         ab_infra:{alvo:'Core (abdômen inferior)',padrao:'core',passos:['Deite ou apoie os antebraços, lombar pressionada no apoio.','Eleve as pernas flexionando o quadril.','No topo, tire levemente o quadril do apoio.','Desça devagar sem arquear a lombar.'],postura:'Abdômen firme o tempo todo, sem balançar.',erros:'Usar impulso; arquear a lombar na descida.',seguranca:'Lombar doendo: dobre mais os joelhos e reduza a amplitude.'}
+        };
+        function tutorialAnimation(padrao,group){
+            const color=groupState(group).fill;
+            const limb={push:'M60 62 L92 62',pullv:'M60 58 L88 26',pullh:'M60 62 L90 74',overhead:'M60 58 L60 22',lateral:'M60 58 L94 58',fly:'M60 62 L90 78',curl:'M60 62 L74 88',triceps:'M60 62 L88 86',squat:'M60 96 L44 128',hinge:'M60 70 L88 92',legpress:'M60 110 L96 92',legext:'M58 112 L92 112',legcurl:'M58 112 L84 132',calf:'M60 130 L60 168',abduction:'M60 112 L92 126',core:'M46 104 L84 84'}[padrao]||'M60 62 L92 62';
+            return `<div style="background:var(--bg-input);border:1px solid var(--border-card);border-radius:14px;padding:10px;margin-bottom:12px;text-align:center">
+            <svg viewBox="0 0 120 190" width="150" height="190" role="img" aria-label="Animação do movimento">
+            <style>@keyframes mtMove{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(18deg)}}.mt-limb{transform-origin:60px 62px;animation:mtMove 2.2s ease-in-out infinite}@keyframes mtGlow{0%,100%{opacity:.55}50%{opacity:1}}.mt-target{animation:mtGlow 2.2s ease-in-out infinite}</style>
+            <circle cx="60" cy="24" r="12" fill="rgba(148,163,184,.6)"/>
+            <path class="mt-target" d="M42 44 Q60 36 78 44 L76 96 Q60 104 44 96 Z" fill="${color}"/>
+            <path d="M50 100 L44 168 M70 100 L76 168" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
+            <g class="mt-limb"><path d="${limb}" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="62" r="6" fill="#38bdf8" opacity="0"/></g>
+            </svg><div style="font-size:.72rem;color:var(--text-sub)">Animação do padrão de movimento · músculo alvo aceso: <b>${escHtml(group)}</b></div></div>`;
+        }
+        function richTutorial(exId,fallback){
+            const lib=exerciseLibrary[exId]; const t=TUTORIALS[exId];
+            if(!lib||!t) return `<div class="aparelho-verdict" style="background:rgba(234,179,8,.15);color:#facc15">Ainda não há tutorial específico confiável para este exercício no app. Use a orientação geral abaixo e, na dúvida, peça ajuda a um professor na academia.</div><div>${fallback||''}</div>`;
+            const sec=(title,items)=>`<div class="aparelho-section"><h4>${title}</h4>${Array.isArray(items)?`<ul>${items.map(i=>`<li>${escHtml(i)}</li>`).join('')}</ul>`:`<div style="font-size:.88rem;line-height:1.5">${escHtml(items)}</div>`}</div>`;
+            return tutorialAnimation(t.padrao,lib.group)+
+            `<div class="region-detail" style="margin:0 0 12px"><b>Músculo alvo:</b> ${escHtml(t.alvo)} · região no mapa corporal: <b>${escHtml(lib.group)}</b> (${groupState(lib.group).label.toLowerCase()})</div>`+
+            sec('Passo a passo',t.passos)+sec('Postura e pegada',t.postura)+
+            sec('Respiração','Expire na parte do esforço (empurrar/puxar/subir) e inspire na volta controlada. Não prenda a respiração por várias repetições.')+
+            sec('Erros comuns',t.erros)+sec('Segurança',t.seguranca+' Dor aguda é sinal para parar, não para forçar.');
+        }
+        const _openTutorialOld=openTutorialModal;
+        openTutorialModal=function(exId,exName,textOrGroup){
+            document.getElementById('tutTitle').innerText='📖 '+exName;
+            document.getElementById('tutContent').innerHTML=richTutorial(exId,exerciseLibrary[exId]?.tutorial||textOrGroup);
+            document.getElementById('tutorialModal').style.display='flex';
+        };
+
         // Funções do Painel do Personal Trainer & Monitoramento de Alunos
         function openNewStudentModal() {
             document.getElementById('newStudentModal').style.display = 'flex';
@@ -2815,6 +3067,7 @@
             document.getElementById('studentNameInput').value = '';
             closeNewStudentModal();
             renderPersonalDashboard();
+            if (typeof publishStudentCloud==='function') publishStudentCloud(email);
             alert(`✅ Aluno ${name} cadastrado com sucesso e ficha gerada automaticamente!`);
         }
 
@@ -2887,7 +3140,8 @@
                 loadsHtml += `<div style="color:var(--text-sub); font-size:0.75rem;">Nenhuma carga informada em sets recentes.</div>`;
             }
 
-            summaryContainer.innerHTML = daysTrainedHtml + loadsHtml;
+            summaryContainer.innerHTML = daysTrainedHtml + loadsHtml + '<div id="studentCloudProgress" style="margin-top:8px;color:var(--text-sub);font-size:.78rem">Buscando treinos do celular do aluno na nuvem…</div>';
+            if (typeof fetchStudentCloudProgress==='function') fetchStudentCloudProgress(studentEmail);
         }
 
         function renderStudentEditorDays() {
@@ -2953,6 +3207,7 @@
 
         function saveStudentEditedWorkout() {
             localStorage.setItem(`prescribed_by_${editingStudentEmail}`, currentUser.email);
+            if (typeof publishStudentCloud==='function') publishStudentCloud(editingStudentEmail);
             alert("✅ Ficha atualizada e salva com sucesso para o aluno!");
             closeEditStudentModal();
         }

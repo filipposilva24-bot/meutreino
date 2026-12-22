@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ ok: false, error: 'ia_nao_configurada' });
 
-  const { type, text, image, diet } = req.body || {};
+  const { type, text, image, images, dates, diet } = req.body || {};
   try {
     if (type === 'chat') {
       const prompt = `Você é o Nutri Coach, um assistente de nutrição esportiva em português brasileiro. Responda de forma curta, prática e segura, sem diagnosticar doenças. Contexto do plano do usuário: ${JSON.stringify(diet || {})}. Pergunta: ${String(text || '').slice(0, 1000)}`;
@@ -58,6 +58,17 @@ module.exports = async (req, res) => {
         carb: Math.round(Number(parsed.carb) || 0),
         description: String(parsed.description || 'Análise concluída.').slice(0, 300),
       });
+    }
+    if (type === 'evolucao') {
+      const imgs = (Array.isArray(images) ? images : []).slice(0, 2).map((im) => {
+        const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(im || '');
+        if (!m || m[2].length > 3_000_000) return null;
+        return { inline_data: { mime_type: m[1], data: m[2] } };
+      });
+      if (imgs.length < 2 || imgs.some((x) => !x)) return res.status(400).json({ ok: false, error: 'imagens_invalidas' });
+      const prompt = 'Compare estas duas fotos de evolucao corporal da mesma pessoa, a primeira de ' + String((dates || [])[0] || 'antes').slice(0, 20) + ' e a segunda de ' + String((dates || [])[1] || 'depois').slice(0, 20) + '. Descreva em portugues, curto e honesto, mudancas visiveis de definicao/volume/postura. Se luz, pose ou angulo impedirem comparar, diga isso. Nao estime percentual de gordura nem faca diagnostico.';
+      const reply = await callGemini(apiKey, [{ text: prompt }].concat(imgs));
+      return res.status(200).json({ ok: true, reply: reply.trim().slice(0, 1200) });
     }
     return res.status(400).json({ ok: false, error: 'tipo_invalido' });
   } catch (e) {
