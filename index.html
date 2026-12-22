@@ -1899,6 +1899,7 @@
                                     <span class="exercise-target">${effectiveSets}x ${ex.reps} (${ex.group})</span>
                                     ${isWarmupPhase ? '' : `<button class="busy-btn" onclick="openBusyModal('${ex.id}', '${savedName}')">🔄 Ocupado</button>`}
                                     <button class="tutorial-btn" onclick="openTutorialModal('${ex.id}', '${savedName}', '${ex.tutorial}')">📖 Tutorial</button>
+                                    ${isWarmupPhase ? '' : `<button class="check-machine-btn" onclick="openAparelhoModal(decodeURIComponent('${encodeURIComponent(savedName)}'), decodeURIComponent('${encodeURIComponent(ex.group || '')}'), decodeURIComponent('${encodeURIComponent(effectiveSets + 'x ' + ex.reps)}'))">📸 Conferir aparelho</button>`}
                                             </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
