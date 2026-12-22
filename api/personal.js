@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
   const auth = String(req.headers.authorization || '');
   if (auth.indexOf('Bearer ') !== 0) return res.status(401).json({ ok: false, error: 'nao_autorizado' });
   let user;
-  try { user = await verifyFirebaseIdToken(auth.slice(7)); } catch (e) { return res.status(401).json({ ok: false, error: 'nao_autorizado' }); }
+  try { user = await verifyFirebaseIdToken(auth.slice(7)); user.uid = user.sub || user.user_id; } catch (e) { return res.status(401).json({ ok: false, error: 'nao_autorizado' }); }
   const { action, studentEmail, workout, studentName, history } = req.body || {};
   try {
     if (action === 'publish') {
