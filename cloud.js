@@ -242,8 +242,9 @@
     var wrap = document.createElement('div');
     wrap.id = 'cloudModal';
     wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
-      '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
+    wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
+    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 22px 22px;font-family:sans-serif;box-sizing:border-box">' +
+      '<div style="position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -22px 10px;padding:14px 14px 10px 22px;background:#141a16;border-bottom:1px solid #2e7d32;border-radius:16px 16px 0 0"><h3 style="margin:0">Conta na nuvem</h3><button id="cloudCloseTop" aria-label="Fechar" style="flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid #2e7d32;background:#0d120e;color:#e8f5e9;font-size:18px;font-weight:800;cursor:pointer">✕</button></div>' +
       '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Conectado como ' + auth.currentUser.email + '. Treino e dieta sincronizam automaticamente. Ao sair, a cópia local desta conta é apagada deste aparelho para o convidado não ver suas cargas; seus dados continuam na nuvem.</p>' +
       '<div id="cloudError" role="alert" style="display:none;background:rgba(198,40,40,.18);border:1px solid #c62828;color:#ffcdd2;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin:0 0 12px"></div>' +
       '<button id="cloudSyncNow" style="width:100%;padding:13px;border:0;border-radius:10px;background:#2e7d32;color:#fff;font-weight:700;margin:0 0 10px">Sincronizar agora</button>' +
@@ -252,6 +253,7 @@
       '<button id="cloudClose" style="width:100%;padding:10px;border:0;background:none;color:#ccc">Fechar</button></div>';
     document.body.appendChild(wrap);
     document.getElementById('cloudClose').onclick = function () { wrap.remove(); };
+    document.getElementById('cloudCloseTop').onclick = function () { wrap.remove(); };
     document.getElementById('cloudSyncNow').onclick = function () { lastPushed = ''; push(currentUid); wrap.remove(); };
     document.getElementById('cloudSignOut').onclick = function () { confirmSignOut(wrap); };
     document.getElementById('cloudDelete').onclick = function () {
@@ -271,8 +273,9 @@
     var wrap = document.createElement('div');
     wrap.id = 'cloudModal';
     wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;padding:22px;font-family:sans-serif">' +
-      '<h3 style="margin:0 0 6px">Conta na nuvem</h3>' +
+    wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
+    wrap.innerHTML = '<div style="background:#141a16;color:#e8f5e9;border:1px solid #2e7d32;border-radius:16px;max-width:380px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 22px 22px;font-family:sans-serif;box-sizing:border-box">' +
+      '<div style="position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -22px 10px;padding:14px 14px 10px 22px;background:#141a16;border-bottom:1px solid #2e7d32;border-radius:16px 16px 0 0"><h3 style="margin:0">Conta na nuvem</h3><button id="cloudCloseTop" aria-label="Fechar" style="flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid #2e7d32;background:#0d120e;color:#e8f5e9;font-size:18px;font-weight:800;cursor:pointer">✕</button></div>' +
       '<p style="margin:0 0 14px;font-size:14px;opacity:.85">Entre ou crie sua conta para sincronizar treino e dieta entre aparelhos. Se ainda nao tem conta, ela e criada com o e-mail e a senha digitados, e os dados deste aparelho sobem para a nuvem sem apagar nada.</p>' +
       '<div id="cloudError" role="alert" style="display:none;background:rgba(198,40,40,.18);border:1px solid #c62828;color:#ffcdd2;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin:0 0 12px"></div>' +
       '<input id="cloudName" placeholder="Seu nome (só ao criar conta)" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#0d120e;color:#fff">' +
@@ -283,6 +286,7 @@
       '<button id="cloudClose" style="width:100%;padding:10px;border:0;background:none;color:#ccc">Fechar (continuar neste aparelho)</button></div>';
     document.body.appendChild(wrap);
     document.getElementById('cloudClose').onclick = function () { wrap.remove(); };
+    document.getElementById('cloudCloseTop').onclick = function () { wrap.remove(); };
     document.getElementById('cloudGo').onclick = function () {
       doAuth(document.getElementById('cloudEmail').value, document.getElementById('cloudPassword').value, document.getElementById('cloudName').value.trim());
     };

@@ -44,7 +44,7 @@ self.addEventListener('notificationclick', (event) => {
 // ==========================================
 // 2. LÓGICA DE CACHE (FUNCIONAMENTO OFFLINE)
 // ==========================================
-const CACHE_NAME = 'diario-natural-v8';
+const CACHE_NAME = 'diario-natural-v9';
 const assetsToCache = [
   './',
   './index.html',

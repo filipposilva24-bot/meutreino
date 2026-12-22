@@ -81,6 +81,9 @@
         .timer-btn { background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-title); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
         .card-box { background-color: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border-card); border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-top: 10px; }
+        .modal-scroll { max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .modal-head { position: sticky; top: -24px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -24px -24px 12px; padding: 16px 16px 12px 24px; background-color: var(--bg-card); border-bottom: 1px solid var(--border-card); border-radius: 18px 18px 0 0; }
+        .modal-close { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-title); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
         .step-progress { font-size: 0.75rem; font-weight: 800; color: var(--accent-primary); text-transform: uppercase; margin-bottom: 8px; display: block; }
         .question-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
         .question-sub { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 20px; }
@@ -893,11 +896,11 @@
         </div>
     </div>
     <!-- PERFIL / CONFIGURAÇÕES -->
-    <div id="profileModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:4500; align-items:center; justify-content:center; padding:16px;">
-        <div class="card-box" style="max-width:400px; width:100%;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <div id="profileModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:4500; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeProfileModal()">
+        <div class="card-box modal-scroll" style="max-width:400px; width:100%; margin-top:0;">
+            <div class="modal-head">
                 <div class="question-title" style="margin:0; font-size:1.1rem; color:var(--text-highlight);">👤 Perfil e configurações</div>
-                <button onclick="closeProfileModal()" style="background:none; border:none; color:var(--text-sub); font-size:1.2rem; cursor:pointer; font-weight:800;">✕</button>
+                <button class="modal-close" aria-label="Fechar perfil" onclick="closeProfileModal()">✕</button>
             </div>
             <div class="question-sub" id="profileInfo" style="margin-bottom:16px;"></div>
             <div id="pushSettings"></div>
@@ -1563,8 +1566,9 @@
             if (!currentUser) return;
             document.getElementById('profileInfo').innerHTML = '<b>' + (currentUser.name || 'Usuário') + '</b><br>' + currentUser.email + '<br><span style="font-size:.78rem;">Sair deste aparelho não apaga sua conta na nuvem. Para apagar a conta e os dados da nuvem, use "Conta na nuvem".</span>';
             document.getElementById('profileModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
         }
-        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
+        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; document.body.style.overflow = ''; }
         function logoutLocal() {
             confirmInApp('Sair deste aparelho?', 'Você volta para a tela de entrada. Os dados salvos neste aparelho continuam aqui; para sair da nuvem e limpar a cópia local da conta, use "Conta na nuvem" > "Sair da conta".', 'SAIR', function() {
                 localStorage.removeItem('saas_user');
